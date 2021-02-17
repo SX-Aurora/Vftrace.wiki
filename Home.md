@@ -1,8 +1,8 @@
 Welcome to the Vftrace wiki!
 
-=[[Vftrace usage]]
-*[[Environment variables]]
+# [[Vftrace usage]]
+* [[Environment variables]]
 
-=[[In-depth]]
-*[[Function hooks]]
-*[[Call tree represenation]]
+# [[In-depth]]
+* [[Function hooks]]
+* [[Call tree represenation]]

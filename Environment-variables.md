@@ -6,7 +6,10 @@ This is a list of Vftrace's environment variables and their explanation. In the 
 Instead at each sample time, given by `VFTR_SAMPLETIME`, a VFD sample is taken at each function entry and exit. The value of `VFTR_SAMPLETIME` is ignored. Note that this can lead to significant runtime overhead and very large VFD files. **Default:** off
 
 ## VFTR_BUFSIZE (integer)
-The buffer size for VFD files in MiB. **Default:** 8
+The buffer size for VFD files in MiB. **Default: ** 8
+
+## VFTR_CREATE_HTML
+Creates the browser view of stack trees and profile tables. **Default: ** off
 
 ## VFTR_DETAIL_UNTIL_CUM_CYCLES (real)
 In the default setup of `VFTR_SORT_PROFILE_TABLE`, functions are sorted according to their exclusive time. The cumulative sum of these times is also displayed as a percentage of the total runtime in the column `%cum`. This environment variable specifies up to which value of `%cum` functions are displayed in the profile table and allows the truncate the output for a better overview. Its value can be a decimal number between 0.0 and 100.0. If `VFTR_PROF_TRUNCATE=no` is specified, this environment variable is ignored. **Default:** 90.0
@@ -48,4 +51,23 @@ A regular expression for function names which should be watched during program e
 ## VFTR_SAMPLETIME (real)
 Sets the minimum time in seconds to pass between the write-out into vfd Files. At each function entry and exit, it is checked whether this time has been passed since the last time a sample has been written. Setting its value to zero equals a precise measurement. Setting it to a very large value effectively switches off sampling. **Default: ** 0.005 (5 Milliseconds) 
 
+## VFTR_SAMPLING (boolean)
+Enables the creation of vfd runtime profiles. **Default: ** off
 
+## VFTR_SHOW_FUNCTION_OVERHEAD (boolean)
+Displays, for each function in the profile table, the overhead time, its relative part of the total overhead time, and the ratio of overhead to exclusive time. The output can be sorted with `VFTR_SORT_PROFILE_TABLE=OVERHEAD(_RELATIVE)`, where `_RELATIVE` refers to the ratio to the exclusive time. **Default: ** off
+
+## VFTR_SIGNALS_OFF (boolean)
+This setting tells Vftrace to intercept signal calls such as `SIGSEV` or `SIGTERM`. In that case, Vftrace will try to wrap up any leftover tasks, such as the creation of vfd files. **This option is currently not supported.**
+
+## VFTR_SORT_PROFILE_TABLE (string)
+Specifies how the profile table is sorted. Possible values are `TIME_EXCL` (exclusive time), `TIME_INCL` (inclusive time), `CALLS` (number of calls), `STACK_ID`, `OVERHEAD`, and `OVERHEAD_RELATIVE`. **Default: ** `TIME_EXCL`
+
+## VFTR_STOPTIME (integer)
+The maximum runtime of the application in seconds. If exceeded, the profiled application is automatically aborted. This can prevent unintended large overhead or output files. **Default: ** 604800 (1 week)
+
+## VFTR_PRINT_STACKS_FOR (string)
+This environment variable specifies MPI ranks for which stack information should be printed, additionally to rank 0. It is a comma-separated list of rank indices or tuples `<group_base>:<group_size>`. The latter case signifies that stack information should be printed for all ranks in the interval `[group_base, group_base + group_size]`. For example, `VFTR_PRINT_STACKS_FOR=1,4:10` switches on the inclusion of rank 1 and all ranks between 4 and 13 in the stack information.
+
+## VFTR_STRIP_MODULE_NAMES (boolean)
+The symbol names for subroutines and functions defined in Fortran modules can be put together from the module name and the function name, with a delimiter like `_MP_`. When this variable is set, the module name is split off from the funtion name, leading to more compact output. Note that this way, it is not possible to distinguish symbols with identical function names, apart from their stack ID. Note that the aforementioned delimiter is an example, and is up to the compiler. Vftrace has a list of known delimiters, but it probably does not cover all delimiters in existence. **Default: ** off

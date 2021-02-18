@@ -14,8 +14,6 @@ Creates the browser view of stack trees and profile tables. **Default: ** off
 ## VFTR_DETAIL_UNTIL_CUM_CYCLES (real)
 In the default setup of `VFTR_SORT_PROFILE_TABLE`, functions are sorted according to their exclusive time. The cumulative sum of these times is also displayed as a percentage of the total runtime in the column `%cum`. This environment variable specifies up to which value of `%cum` functions are displayed in the profile table and allows the truncate the output for a better overview. Its value can be a decimal number between 0.0 and 100.0. If `VFTR_PROF_TRUNCATE=no` is specified, this environment variable is ignored. **Default:** 90.0
 
-## VFTR_EXCLUDE (regular expression)
-The functions specified by this variable are not profiled. To put it simple, they are basically invisible for the stack tree. However, this also means that the reconstructed stack trees might not possess the desired amount of accuracy. If you want to exclude functions in order to prevent large overhead times, we instead advice to not instrument them.
 
 ## VFTR_LOGFILE_ALL_RANKS (boolean)
 If set, a logfile is created for all MPI ranks, not just rank 0. **Default:** off

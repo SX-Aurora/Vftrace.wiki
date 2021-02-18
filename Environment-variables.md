@@ -24,6 +24,28 @@ The basename of the ASCII log files (`.log`) and profiling data files (`.vfd`). 
 Switches on the profiling of MPI information. If not set, when an MPI function is encountered, it is just treated as any other function. If set, more information is gathered, e.g. the amount of data send or sender/receiver pairs. This increases the runtime overhead, although usually not significantly for the most common MPI functions. **Default:** off
 
 ## VFTR_MPI_SHOW_SYNC_TIME (boolean)
+Switches on the estimation of synchronization times for blocking collective MPI communication. The included patterns are: Allgather(v), Allreduce, Altoall(v/w), Exscan, Gather(v), Reduce, Scan and Scatter(v). The estimation of the synchronization time is achieved by the inclusion of artifical barriers in each of these functions, and the synchronrization time is measured as the it takes until all other processes have arrived at this barrier. This is done in a separate auxiliary function with the name `MPI_<mpi-function-name>_sync`, which also appears in the profile list. 
+This option requires `VFTR_MPI_LOG` to be set. **Default:** off
 
+## VFTR_OFF (boolean)
+This environment disables Vftrace entirely. The function hooks are still entered, but immediately exited again. **Default: ** off
+
+## VFTR_OUT_DIRECTORY (string)
+The output directory for the profiling data files (`.vfd`) and log files (`.log`). **Default: ** Current working directory
+
+## VFTR_PRECISE (regex)
+Like `VFTR_ACCURATE_PROFILE`, this environment variable enables sampling at each function entry and exit, but only for the functions given by the regular expression.
+
+## VFTR_PROF_TRUNCATE (boolean)
+Setting this environment variable to `true` makes Vftrace truncate the runtime profile at the cumulative time given by `VFTR_DETAIL_UNTIL_CUM_CYCLES`. When switched off, every function stack with at least one call is included in the profile. **Default: ** on
+
+## VFTR_REGIONS_PRECISE (boolean)
+Like `VFTR_ACCURATE_PROFILE`, this environment variable enables sampling at each and exit, but only for user-defined regions given by `vftrace_region_end` and `vftrace_region_begin`. **Default: ** on
+
+## VFTR_RUNTIME_PROFILE_FUNCS (regex)
+A regular expression for function names which should be watched during program execution. For every specified function, a profile and stack list will be printed open each function entry and exit.
+
+## VFTR_SAMPLETIME (real)
+Sets the minimum time in seconds to pass between the write-out into vfd Files. At each function entry and exit, it is checked whether this time has been passed since the last time a sample has been written. Setting its value to zero equals a precise measurement. Setting it to a very large value effectively switches off sampling. **Default: ** 0.005 (5 Milliseconds) 
 
 

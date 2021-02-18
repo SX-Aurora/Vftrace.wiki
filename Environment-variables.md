@@ -37,6 +37,9 @@ The output directory for the profiling data files (`.vfd`) and log files (`.log`
 ## VFTR_PRECISE (regex)
 Like `VFTR_ACCURATE_PROFILE`, this environment variable enables sampling at each function entry and exit, but only for the functions given by the regular expression.
 
+## VFTR_PRINT_STACKS_FOR (string)
+This environment variable specifies MPI ranks for which stack information should be printed, additionally to rank 0. It is a comma-separated list of rank indices or tuples `<group_base>:<group_size>`. The latter case signifies that stack information should be printed for all ranks in the interval `[group_base, group_base + group_size]`. For example, `VFTR_PRINT_STACKS_FOR=1,4:10` switches on the inclusion of rank 1 and all ranks between 4 and 13 in the stack information.
+
 ## VFTR_PROF_TRUNCATE (boolean)
 Setting this environment variable to `true` makes Vftrace truncate the runtime profile at the cumulative time given by `VFTR_DETAIL_UNTIL_CUM_CYCLES`. When switched off, every function stack with at least one call is included in the profile. **Default: ** on
 
@@ -52,6 +55,9 @@ Sets the minimum time in seconds to pass between the write-out into vfd Files. A
 ## VFTR_SAMPLING (boolean)
 Enables the creation of vfd runtime profiles. **Default: ** off
 
+## VFTR_SCENARIO_FILE (string)
+The full path to the scenario file. Setting this environment variable automatically activates the hardware counter profiling.
+
 ## VFTR_SHOW_FUNCTION_OVERHEAD (boolean)
 Displays, for each function in the profile table, the overhead time, its relative part of the total overhead time, and the ratio of overhead to exclusive time. The output can be sorted with `VFTR_SORT_PROFILE_TABLE=OVERHEAD(_RELATIVE)`, where `_RELATIVE` refers to the ratio to the exclusive time. **Default: ** off
 
@@ -63,9 +69,6 @@ Specifies how the profile table is sorted. Possible values are `TIME_EXCL` (excl
 
 ## VFTR_STOPTIME (integer)
 The maximum runtime of the application in seconds. If exceeded, the profiled application is automatically aborted. This can prevent unintended large overhead or output files. **Default: ** 604800 (1 week)
-
-## VFTR_PRINT_STACKS_FOR (string)
-This environment variable specifies MPI ranks for which stack information should be printed, additionally to rank 0. It is a comma-separated list of rank indices or tuples `<group_base>:<group_size>`. The latter case signifies that stack information should be printed for all ranks in the interval `[group_base, group_base + group_size]`. For example, `VFTR_PRINT_STACKS_FOR=1,4:10` switches on the inclusion of rank 1 and all ranks between 4 and 13 in the stack information.
 
 ## VFTR_STRIP_MODULE_NAMES (boolean)
 The symbol names for subroutines and functions defined in Fortran modules can be put together from the module name and the function name, with a delimiter like `_MP_`. When this variable is set, the module name is split off from the funtion name, leading to more compact output. Note that this way, it is not possible to distinguish symbols with identical function names, apart from their stack ID. Note that the aforementioned delimiter is an example, and is up to the compiler. Vftrace has a list of known delimiters, but it probably does not cover all delimiters in existence. **Default: ** off

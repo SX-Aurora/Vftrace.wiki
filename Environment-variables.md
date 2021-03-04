@@ -29,7 +29,7 @@ Switches on the estimation of synchronization times for blocking collective MPI 
 This option requires `VFTR_MPI_LOG` to be set. **Default:** off
 
 ## VFTR_NO_MEMTRACE (boolean)
-If this option is set, all calls to `vftrace_allocate` and `vftrace_deallocate` are immediately bounced back, effectively switching off memory profiling. This can e.g. be used to measure the overhead induced by manual memory instrumentation. **Default:** off
+If this option is set, all calls to `vftrace_allocate` and `vftrace_deallocate` are immediately bounced back, effectively switching off memory profiling. This can e.g. be used to measure the overhead induced by manual memory instrumentation. If no manual memory instrumentation is used at all, this option is ignored. **Default:** off
 
 ## VFTR_OFF (boolean)
 This environment disables Vftrace entirely. The function hooks are still entered, but immediately exited again. **Default:** off

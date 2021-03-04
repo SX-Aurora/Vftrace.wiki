@@ -8,8 +8,11 @@ Instead at each sample time, given by `VFTR_SAMPLETIME`, a VFD sample is taken a
 ## VFTR_BUFSIZE (integer)
 The buffer size for VFD files in MiB. **Default: ** 8
 
+## VFTR_COMPLETE_MPI_SUMMARY (boolean)
+With this option, you can print a detailed overview table of MPI run times and imbalances for each function stack. The columns of the table contain the average time spent in the stack element, the mininum and maximum time (with corresponding ranks), as well as the imbalance. The table is located after the profile table. Note that the option is incompatible with `VFTR_PRINT_STACK_PROFILE` and `VFTR_MPI_SHOW_SYNC_TIME`. If one of them is set, `VFTR_COMPLETE_MPI_SUMMARY` is ignored. **Default: **off
+
 ## VFTR_CREATE_HTML
-Creates the browser view of stack trees and profile tables. **Default: ** off
+Creates the browser view of stack trees and profile tables. **Default: **off
 
 ## VFTR_DETAIL_UNTIL_CUM_CYCLES (real)
 In the default setup of `VFTR_SORT_PROFILE_TABLE`, functions are sorted according to their exclusive time. The cumulative sum of these times is also displayed as a percentage of the total runtime in the column `%cum`. This environment variable specifies up to which value of `%cum` functions are displayed in the profile table and allows the truncate the output for a better overview. Its value can be a decimal number between 0.0 and 100.0. If `VFTR_PROF_TRUNCATE=no` is specified, this environment variable is ignored. **Default:** 90.0
@@ -39,6 +42,9 @@ The output directory for the profiling data files (`.vfd`) and log files (`.log`
 
 ## VFTR_PRECISE (regex)
 Like `VFTR_ACCURATE_PROFILE`, this environment variable enables sampling at each function entry and exit, but only for the functions given by the regular expression.
+
+## VFTR_PRINT_ENVIRONMENT (boolean)
+Print all Vftrace environment variables and their value at the end of the log file. **Default:** Off
 
 ## VFTR_PRINT_STACK_PROFILE (regex)
 The regular expression in this environment variable specifies function names for which a detailed MPI summary and stack overview should be printed. In the stack overview, each individual stack which leads to the function name is displayed, in a call-tree structure, with information about run times. The MPI summary table shows information about the average, minimal and maximal time for each rank. This is particularly useful when all MPI functions are traced using `VFTR_PRINT_STACK_PROFILE="MPI\_*|mpi\_*"`. The output is located in the log file, after the profile table.

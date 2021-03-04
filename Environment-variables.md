@@ -28,6 +28,9 @@ Switches on the profiling of MPI information. If not set, when an MPI function i
 Switches on the estimation of synchronization times for blocking collective MPI communication. The included patterns are: Allgather(v), Allreduce, Altoall(v/w), Exscan, Gather(v), Reduce, Scan and Scatter(v). The estimation of the synchronization time is achieved by the inclusion of artifical barriers in each of these functions, and the synchronrization time is measured as the it takes until all other processes have arrived at this barrier. This is done in a separate auxiliary function with the name `MPI_<mpi-function-name>_sync`, which also appears in the profile list. 
 This option requires `VFTR_MPI_LOG` to be set. **Default:** off
 
+## VFTR_NO_MEMTRACE (boolean)
+If this option is set, all calls to `vftrace_allocate` and `vftrace_deallocate` are immediately bounced back, effectively switching off memory profiling. This can e.g. be used to measure the overhead induced by manual memory instrumentation. **Default:** off
+
 ## VFTR_OFF (boolean)
 This environment disables Vftrace entirely. The function hooks are still entered, but immediately exited again. **Default:** off
 

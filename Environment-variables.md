@@ -37,6 +37,9 @@ The output directory for the profiling data files (`.vfd`) and log files (`.log`
 ## VFTR_PRECISE (regex)
 Like `VFTR_ACCURATE_PROFILE`, this environment variable enables sampling at each function entry and exit, but only for the functions given by the regular expression.
 
+## VFTR_PRINT_STACK_PROFILE (regex)
+The regular expression in this environment variable specifies function names for which a detailed MPI summary and stack overview should be printed. In the stack overview, each individual stack which leads to the function name is displayed, in a call-tree structure, with information about run times. The MPI summary table shows information about the average, minimal and maximal time for each rank. This is particularly useful when all MPI functions are traced using `VFTR_PRINT_STACK_PROFILE="MPI\_*|mpi\_*"`. The output is located in the log file, after the profile table.
+
 ## VFTR_PRINT_STACKS_FOR (string)
 This environment variable specifies MPI ranks for which stack information should be printed, additionally to rank 0. It is a comma-separated list of rank indices or tuples `<group_base>:<group_size>`. The latter case signifies that stack information should be printed for all ranks in the interval `[group_base, group_base + group_size]`. For example, `VFTR_PRINT_STACKS_FOR=1,4:10` switches on the inclusion of rank 1 and all ranks between 4 and 13 in the stack information.
 

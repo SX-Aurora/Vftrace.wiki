@@ -24,8 +24,9 @@ Imbalance computed as: max (T - T_avg)
 --------------------------------------------------------------------------------------------------------------------------------------------------------
 |    Function |  %MPI | Calls | Total send  | Total recv. | Avg. time [s] |   Min. time [s] | Max. time [s] | Imbalance [%] | This rank [s] |
 --------------------------------------------------------------------------------------------------------------------------------------------------------
-|   mpi_bcast |  7.85 |  7200 |     128 MiB |      68 KiB |          7.62 |       0.55(63) |     8.13(39) |         92.80 |          0.88 |
-| mpi_barrier | 19.75 |  2395 |       0   B |       0   B |          3.01 |       0.00(63) |     3.69(10) |        100.00 |          2.21 |
-|    mpi_init | 25.45 |     1 |       0   B |       0   B |          2.86 |       2.82(48) |     2.93( 8) |          2.23 |          2.85 |
-| mpi_scatter | 17.44 |  2149 |       1 GiB |     105 MiB |          1.63 |       1.47(47) |     1.96( 0) |         19.80 |          1.96 | 
+|   mpi_bcast |  7.85 |  7200 |     128 MiB |      68 KiB |          7.62 |        0.55(63) |      8.13(39) |         92.80 |          0.88 |
+| mpi_barrier | 19.75 |  2395 |       0   B |       0   B |          3.01 |        0.00(63) |      3.69(10) |        100.00 |          2.21 |
+|    mpi_init | 25.45 |     1 |       0   B |       0   B |          2.86 |        2.82(48) |      2.93( 8) |          2.23 |          2.85 |
+| mpi_scatter | 17.44 |  2149 |       1 GiB |     105 MiB |          1.63 |        1.47(47) |      1.96( 0) |         19.80 |          1.96 | 
 ```
+Vftrace automatically detects when among the selected functions, there are MPI functions. In this case, it displays more information specifically for MPI. Such as, in the first line, of the load information section, the total time spent in MPI for the given rank is printed. Moreover, two additional lines display the data size send and received in total by MPI on this rank.

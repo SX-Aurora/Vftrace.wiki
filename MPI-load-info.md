@@ -17,3 +17,14 @@ Imbalance computed as: max (T - T_avg)
 The loadbalance table is located behind the profile table. 
 Note that global stack IDs which are not present on the given rank are not included in this table. Also, the average, minimum and maximum are only evaluated on the ranks which contain that stack ID.
 # Loadinfo for selected stacks
+The environment variable `VFTR_PRINT_STACK_PROFILE` accepts a regular expression to select function names for which MPI load infos should be printed. Especially, this allows to trace all MPI functions by specifying `VFTR_PRINT_STACK_PROFILE="MPI\_*|mpi\_*"`. This creates a load info table like e.g.
+
+```Total time spent in MPI for rank 0: 11.211846 s
+Imbalance computed as: max (T - T_avg)
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+|    Function |  %MPI | Calls | Total send  | Total recv. | Avg. time [s] |   Min. time [s] | Max. time [s] | Imbalance [%] | This rank [s] |
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+|   mpi_bcast |  7.85 |  7200 |     128 MiB |      68 KiB |          7.62 |       0.55(63) |     8.13(39) |         92.80 |          0.88 |
+| mpi_barrier | 19.75 |  2395 |       0   B |       0   B |          3.01 |       0.00(63) |     3.69(10) |        100.00 |          2.21 |
+|    mpi_init | 25.45 |     1 |       0   B |       0   B |          2.86 |       2.82(48) |     2.93( 8) |          2.23 |          2.85 |
+| mpi_scatter | 17.44 |  2149 |       1 GiB |     105 MiB |          1.63 |       1.47(47) |     1.96( 0) |         19.80 |          1.96 | ```

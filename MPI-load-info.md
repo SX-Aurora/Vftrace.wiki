@@ -14,4 +14,6 @@ Imbalance computed as: max (T - T_avg)
 |   func_3 |      220 |     19 |          5.29 |        5.26(62) |      5.32( 3) |          0.59 |          5.32 |
 |   func_4 |      460 |     61 |          5.28 |        0.07(63) |      5.40( 3) |         98.73 |          5.40 |
 ```
+The loadbalance table is located behind the profile table. 
+Note that global stack IDs which are not present on the given rank are not included in this table. Also, the average, minimum and maximum are only evaluated on the ranks which contain that stack ID.
 # Loadinfo for selected stacks

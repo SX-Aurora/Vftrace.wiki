@@ -30,3 +30,20 @@ Imbalance computed as: max (T - T_avg)
 | mpi_scatter | 17.44 |  2149 |       1 GiB |     105 MiB |          1.63 |        1.47(47) |      1.96( 0) |         19.80 |          1.96 | 
 ```
 Vftrace automatically detects when among the selected functions, there are MPI functions. In this case, it displays more information specifically for MPI. Such as, in the first line, of the load information section, the total time spent in MPI for the given rank is printed. Moreover, two additional lines display the data size send and received in total by MPI on this rank.
+
+In contrast to the load info table obtained with `VFTR_COMPLETE_MPI_SUMMARY`, the information in the table above is summed over all stack IDs leading to the selected function names. Detailed stack-resolved runtime information is displayed below like this:
+
+```-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+init>MAIN__>func_1>func_2>func_3>func_4>mpi_barrier:                   0.004936      36          98.41        0   B         0   B         17          6
+                  >func_5>func_6>mpi_barrier:                  0.788285    1945          22.51        0   B         0   B        351          2
+                         >func_7>mpi_barrier:                                 1.324258      66          99.12        0   B         0   B        430          1
+                  >func_8>func_9>func_10>mpi_barrier:                       0.021777       4          96.28        0   B         0   B        531          5
+           >func_11>func_12>mpi_barrier:                                              0.002088      63          17.48        0   B         0   B         27          8
+           >func_12>mpi_barrier:                                                           0.000130       1          75.02        0   B         0   B         92          9
+           >func_13>func_14>mpi_barrier[not on this rank]
+           >func_15>mpi_barrier:                                                              0.045823      38          74.54        0   B         0   B        378          3
+           >func_16>func_17>func_18>func_19>mpi_barrier:   0.004453     204          98.48        0   B         0   B        405          7
+           >func_20>func_21>func_22>func_23>mpi_barrier:             0.022680      38          97.72        0   B         0   B        664          4
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Total(mpi_barrier): 2.214430 sec.
+```

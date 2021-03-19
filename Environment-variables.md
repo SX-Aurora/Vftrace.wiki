@@ -10,6 +10,7 @@ The buffer size for VFD files in MiB. **Default: ** 8
 
 ## VFTR_COMPLETE_MPI_SUMMARY (boolean)
 With this option, you can print a detailed overview table of MPI run times and imbalances for each function stack. The columns of the table contain the average time spent in the stack element, the mininum and maximum time (with corresponding ranks), as well as the imbalance. The table is located after the profile table. Note that the option is incompatible with `VFTR_PRINT_STACK_PROFILE` and `VFTR_MPI_SHOW_SYNC_TIME`. If one of them is set, `VFTR_COMPLETE_MPI_SUMMARY` is ignored. **Default: **off
+The default sorting variable for the MPI table is the average time, which is different from the profile table.
 
 ## VFTR_CREATE_HTML
 Creates the browser view of stack trees and profile tables. **Default: **off

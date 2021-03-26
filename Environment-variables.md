@@ -79,7 +79,7 @@ Displays, for each function in the profile table, the overhead time, its relativ
 This setting tells Vftrace to intercept signal calls such as `SIGSEV` or `SIGTERM`. In that case, Vftrace will try to wrap up any leftover tasks, such as the creation of vfd files. **This option is currently not supported.**
 
 ## VFTR_SORT_PROFILE_TABLE (string)
-Specifies how the profile table is sorted. Possible values are `TIME_EXCL` (exclusive time), `TIME_INCL` (inclusive time), `CALLS` (number of calls), `STACK_ID`, `OVERHEAD`, and `OVERHEAD_RELATIVE`. **Default:** `TIME_EXCL`
+Specifies how the profile table is sorted. Possible values are `TIME_EXCL` (exclusive time), `TIME_INCL` (inclusive time), `CALLS` (number of calls), `STACK_ID`, `OVERHEAD`, `OVERHEAD_RELATIVE` and `NONE`. **Default:** `TIME_EXCL`
 
 ## VFTR_STOPTIME (integer)
 The maximum runtime of the application in seconds. If exceeded, the profiled application is automatically aborted. This can prevent unintended large overhead or output files. **Default:** 604800 (1 week)

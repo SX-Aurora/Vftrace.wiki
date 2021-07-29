@@ -51,8 +51,10 @@ It has been observed on some systems that the overhead differs significantly bet
 
 Make sure that `test.x` does not invoke `clock_gettime` anywhere else in the program. Then, if it uses a static Vftrace library without vDSO you see instances of `clock_get_runtime` appear. If not, i.e. if vDSO is active, you see nothing. 
 If vDSO is not active, you could try out a newer version of libc. This is in most cases not feasible, so it is suggested to use dynamic linking instead.
+
 **Comment for SX Aurora:** The check above reveals instances of `clock_gettime`, yet there is no significant difference between the static and dynamic binary. 
 
 ## Function inlining
 **SX Aurora:** Bla blub
+
 **Intel / Gnu Compilers:** Blub bla

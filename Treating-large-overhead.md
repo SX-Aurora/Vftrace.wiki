@@ -44,10 +44,15 @@ When the problematic function has been identified, it can be excluded from the i
 
 Another strategy is to exclude entire files from instrumentation by not compiling them with the `-finstrument-functions` flag. This might be helpful to single out problematic functions if the overhead is too large to wait for a profile.
 
-## Checking the static library
+## Checking the static library vor vDSO
 It has been observed on some systems that the overhead differs significantly between binaries with statically and dynamically linked Vftrace. In the first case, the run time might be even more inflated by calls of the C library function `clock_gettime`, which is used in Vftrace to get the timestamps of function entry and exit (and is therefore called twice for each hook). The reason why the dynamic library is faster is vDSO (link), which allows for accelerated system calls. Earlier versions of libc (e.g. 2.17 on CentOS 7.8) do not support this feature for static libraries, whereas newer version do. To check if a static Vftrace library does not use vDSO, you can perform an strace of a test program which links that library:
 
 ```strace ./test.x 2>&1 1 | grep clock_gettime```
 
 Make sure that `test.x` does not invoke `clock_gettime` anywhere else in the program. Then, if it uses a static Vftrace library without vDSO you see instances of `clock_get_runtime` appear. If not, i.e. if vDSO is active, you see nothing. 
 If vDSO is not active, you could try out a newer version of libc. This is in most cases not feasible, so it is suggested to use dynamic linking instead.
+**Comment for SX Aurora:** The check above reveals instances of `clock_gettime`, yet there is no significant difference between the static and dynamic binary. 
+
+## Function inlining
+**SX Aurora:** Bla blub
+**Intel / Gnu Compilers:** Blub bla

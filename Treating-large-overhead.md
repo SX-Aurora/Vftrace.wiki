@@ -55,6 +55,9 @@ If vDSO is not active, you could try out a newer version of libc. This is in mos
 **Comment for SX Aurora:** The check above reveals instances of `clock_gettime`, yet there is no significant difference between the static and dynamic binary. 
 
 ## Function inlining
-**SX Aurora:** Bla blub
+**SX Aurora:** Instrumented functions can be inlined. You can check if this the case for a problematic function. If not, try to inline it. This at least reduces the call overhead.
 
-**Intel / Gnu Compilers:** Blub bla
+**Intel / Gnu Compilers:** Instrumented functions cannot be inlined.
+
+## Pause / resume
+Taking out problematic functions with `vftr_pause` and `vftr_resume` turns out to have an effect on the function overhead, but does not completely remove it, due to the fact that the function hooks are still entered and that also `vftr_pause` and `vftr_resume` generate an overhead. Since this approach implies a code change anyhow, it is recommended to always use `__attribute__((no_instrument_function))` instead.

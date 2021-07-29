@@ -8,4 +8,4 @@ Welcome to the Vftrace wiki!
 # [[In-depth]]
 * [[Function hooks]]
 * [[Call tree represenation]]
-* [[MPI-Wrapper]]
+* [[MPI Wrappers]]

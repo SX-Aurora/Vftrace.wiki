@@ -37,3 +37,11 @@ Remarks:
 1): This function has a large overhead compared to its runtime. It can significantly increase the runtime of the traced program and expand MPI imbalances further.
     If the function is not of interest to you, consider putting __attribute__((no_instrument_function)) in front of its declaration to make it invisible to Vftrace.
 ```
+
+# Treatment methods
+## No instrumentation
+When the problematic function has been identified, it can be excluded from the instrumentation using `__attribute__((no_instrument_function))` in front of its declaration. In this case, no function hooks are included in the binary for this function and it is invisible for Vftrace. During program execution, it is therefore included in the inclusive time of the calling function. 
+
+Another strategy is to exclude entire files from instrumentation by not compiling them with the `-finstrument-functions` flag. This might be helpful to single out problematic functions if the overhead is too large to wait for a profile.
+
+##

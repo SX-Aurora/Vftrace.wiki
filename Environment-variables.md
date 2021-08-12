@@ -20,8 +20,10 @@ Creates the browser view of stack trees and profile tables. **Default: **off
 In the default setup of `VFTR_SORT_PROFILE_TABLE`, functions are sorted according to their exclusive time. The cumulative sum of these times is also displayed as a percentage of the total runtime in the column `%cum`. This environment variable specifies up to which value of `%cum` functions are displayed in the profile table and allows the truncate the output for a better overview. Its value can be a decimal number between 0.0 and 100.0. If `VFTR_PROF_TRUNCATE=no` is specified, this environment variable is ignored. **Default:** 90.0
 
 
-## VFTR_LOGFILE_ALL_RANKS (boolean)
-If set, a logfile is created for all MPI ranks, not just rank 0. **Default:** off
+## VFTR_LOGFILE_FOR_RANKS (boolean)
+Specifies the ranks for which a logfile is created. It is a string value, so the content needs to be put in quotes (""). Possible values are
+`"all"` (logfiles for all ranks), `"X-Y"` (logfiles for all ranks between X and Y) and `"X"` (logfile only for rank X).
+ **Default:** "0" 
 
 ## VFTR_LOGFILE_BASENAME (string)
 The basename of the ASCII log files (`.log`) and profiling data files (`.vfd`). The full name of a profiling data file is `<basename>_<mpirank>.vfd` and for a logfile `<basename>_<mpirank>.log`. **Default:** The executable name.

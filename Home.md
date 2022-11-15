@@ -5,6 +5,7 @@ Welcome to the Vftrace wiki!
 * [[Application Profiling]]
 * [[Runtime Control]]
 * [[User Functions]]
+* [[Tools]]
 * [[MPI load info]]
 * [[Treating large overhead]]
 

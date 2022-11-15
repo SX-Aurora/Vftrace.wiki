@@ -44,10 +44,10 @@ The symbols and addresses do not need to match the example given here exactly.
 But you should see an extensive list of symbols starting with `vftr_`.
 If no `vftr_` symbols are present the linker flag order should be checked.
 `-lvftrace` should be at the end of the linker line in order to take precedence during linking.
-# The Logfile
+## The Logfile
 By default Vftrace produces a logfile named <executable-name>_all.log, summarizing profiling information across all ranks.
 At the very top of the logfile the used Vftrace version, start and end timestamp of your application execution, and a small disclaimer, can be found.
-## Summary
+### Summary
 The summary gives an overview over your application execution timings.
 It's contents depends on the features compiled into vftrace and can look like this:
 ```
@@ -64,7 +64,7 @@ Vftrace used memory:    208.33 KiB
 * Overhead: An estimate by Vftrace how much time was spend in Vftrace code sections for profiling. 
 * Vftrace used memory: An estimate of how much extra memory vftrace used during profiling.
 
-## Runtime Profile Table
+### Runtime Profile Table
 The runtime profile table lists all (instrumented) functions and routines encountered during execution.
 If functions seem to be missing from the runtime profile table they may not have been instrumented correctly,
 or were not called during execution.
@@ -88,9 +88,9 @@ The columns are:
 * t_incl[s]: Time in seconds spend in this function, including time spend in further instrumented functions called by this function.
 * Function: Name/Symbol of the function.
 * Caller: Caller of the function. If a function is called by multiple other functions it appears multiple times in the profiling table. Vftrace takes the entire callstack of a function into account. In the example `foo` is called twice. Once by `main` once by `bar`, thus appears twice in the table.
-* STID: A unique ID used to identify the complete call history of this function call.
+* STID: A unique ID used to identify the complete call history of this function call. The IDs are translated into stacks in [[Application Profiling#Global Call Stacks]].
 
-## Name Grouped Runtime Profile
+### Name Grouped Runtime Profile
 In addition to the runtime profile, where every call stack gets it's own entry, Vftrace can output a profile table, where the entries are summed over function names:
 ```
 Runtime profile (Grouped by function name)
@@ -103,7 +103,7 @@ Runtime profile (Grouped by function name)
 |     0 |     0.000 |       0.0 |     0.000 |     init | 1     |   
 +-------+-----------+-----------+-----------+----------+-------+
 ```
-## Communication Profile
+### Communication Profile
 If MPI is enabled Vftrace outputs a communication profile in the logfile.
 It gives you information about the amount, size, and bandwidth of messages exchanged between ranks.
 It looks like this:
@@ -122,9 +122,9 @@ Communication profile
 * avg comm time[s]: Time in seconds spend in communication routine (blocking calls), or until a request was fulfilled (non-blocking calls).
 * Function: Name/Symbol of the function.
 * Caller: Caller of the function. If a function is called by multiple other functions it appears multiple times in the profiling table. Vftrace takes the entire callstack of a function into account.
-* STID: A unique ID used to identify the complete call history of this function call.
+* STID: A unique ID used to identify the complete call history of this function call. The IDs are translated into stacks in [[Application Profiling#Global Call Stacks]].
 
-## Global Call Stacks
+### Global Call Stacks
 The profile tables contain a stack identification number `STID`.
 The table following the profile tables identifies the call stack of all encountered instrumented functions.
 A callstack `foo<bar<main<init` can be interpreted like this:
@@ -147,7 +147,7 @@ Global call stacks:
   STID4   bar<main<init    
 -----------------------------
 ```
-## Configuration
+### Configuration
 At the end of the logfile Vftrace writes the configuration that was used during profiling in form of a JSON file.
 More on how to use the configuration to tune Vftrace's run time behavior is layed out in detail in [[Runtime Control]].
 A typical configuration at the end of the logfile looks like this:
@@ -208,5 +208,137 @@ Vftrace configuration read from "config.json"
    }
 }
 ```
-# Sampling
-If sampling is activated in the configuration (seed [[Runtime Control#Sampling]])
+## Sampling
+If sampling is activated in the configuration (see [[Runtime Control#Sampling]])
+an application writes a vfd-file in addition to a logfile.
+For MPI-parallel applications, every rank writes one.
+They are named <executable-name>_<rankID>.vfd.
+VFD-files are binary files where a timeline of the applications execution is recorded.
+It can be brought into human readable form with the `vftrace_vfd_dumb` tool (see [[Tools#vftrace_vfd_dumb]]).
+### Example:
+```
+#include <stdlib.h>
+#include <mpi.h>
+
+int foo() {
+   return 1;
+}
+int bar() {
+   return foo()+1;
+}
+int main() {
+   MPI_Init(NULL,  NULL);
+   foo();
+   bar();
+   int a;
+   MPI_Bcast(&a, 1, MPI_INT, 0, MPI_COMM_WORLD);
+   MPI_Finalize();
+   return 0;
+}
+```
+```
+mpicc -finstrument-functions -o test.x test.c -L<vftrace-install-path>/lib/ -lvftrace
+mpirun -np 4 ./test.x
+<vftrace-install-path>/bin/vftrace_vfd_dump test.x_0.log
+```
+The dumped vfd-file contains three sections:
+### Header
+The Header contains general information about the application execution
+and information necessary to parse the rest of the vfd-file.
+```
+Version ID:      Vftrace 2.0.0
+Start Date:      Tue Nov 15 12:14:34 2022
+End Date:        Tue Nov 15 12:14:35 2022
+Processes:       0 of 4
+Threads:         1
+Sample interval: 0.000000e+00 seconds
+Job runtime:     0.401 seconds
+Samples:         19
+   Function:     15
+   Messages:     4
+Unique stacks:   8
+Stacks offset:   0x24c
+Sample offset:   0x8c
+Thread offset:   0x2c5
+```
+* Version ID: The Vftrace version with which this vfd-file was generated.
+* Start/End Date: Timestamp of when the application started/ended.
+* Processes: Process ID of this vfd-file and number of processes during application execution.
+* Threads: Number of OMP-threads that were used in total during application execution.
+* Sample interval: Minimum time in seconds between two consecutive samples (for more information check [[Runtime Control#Sampling]])
+* Job runtime: Runtime of the application in seconds.
+* Samples: Number of samples that were taken during application execution and stored in this vfd-file
+    * Function: Number of function-entry/exit samples.
+    * Messages: Number of message samples.
+* Unique stacks: Number of individual call stacks that were encountered during application execution
+* Stacks/Sample/Thread offset: Offset address of certain sections in the vfd-file.
+These are only important for parsing the rest of the vfd-file.
+### Stacks List
+The Stack list contains all callstacks that were encountered during application execution.
+They are numbered according to the order in which they were encountered during runtime.
+An asterisk at the end of a function name corresponds to a "precise" function (see [[Runtime Control#Sampling]]).
+```
+Stacks list:
+   0: init
+   1: main<init
+   2: MPI_Init*<main<init
+   3: foo<main<init
+   4: bar<main<init
+   5: foo<bar<main<init
+   6: MPI_Bcast*<main<init
+   7: MPI_Finalize*<main<init
+```
+### Stack and Message Samples
+This section contains the timeline of events that were sampled during application execution.
+There are two kinds of samples.
+#### Function samples
+They consist of a timestamp in seconds since program start,
+followed by an action (call/exit) depending whether this sample corresponds to the call of a function or a return therefrom.
+Last is the callstack, the action was executed on. E.g. `0.401179 call foo<bar<main<init` after 0.4s the function `foo` was called by the function `bar`.
+#### Message samples
+They consist of three lines.
+The first one consists of the time stamp when the message sending/receiving was started,
+the executed action send/recv,
+the StackID (See [[Application Profiling#Stacks List]]),
+and the ID of the Thread (currently only 0).
+The second line contains information about the message itself.
+* count: Amount of elements in the message.
+* Type: The type of message element and it's size in bytes.
+* rate: The bandwidth whith which the message was send/received.
+* peer: The rank-id of the peer process that received/send the message.
+All MPI communication including collectives are broken
+down into a set of pairwise messages for vfd-sampling.
+* tag: The MPI-Tag as required by some messages (If no tag was supplied, it is -1).
+
+The last line contains the timestamp of when the message sending/receiving was complete, followed bye the action send/recv.
+A complete samples section can look like this:
+```
+Stack and message samples:
+        0.006795 call main<init
+        0.006814 call MPI_Init*<main<init
+        0.401172 exit MPI_Init*<main<init
+        0.401174 call foo<main<init
+        0.401177 exit foo<main<init
+        0.401177 call bar<main<init
+        0.401179 call foo<bar<main<init
+        0.401180 exit foo<bar<main<init
+        0.401180 exit bar<main<init
+        0.401180 call MPI_Bcast*<main<init
+        0.401182 send in stackID 6 from threadID 0
+                 count=1 type=MPI_INT(4Bytes) rate=   0.2813 MiB/s peer=0 tag=-1
+        0.401196 send end
+        0.401182 send in stackID 6 from threadID 0
+                 count=1 type=MPI_INT(4Bytes) rate=   0.2813 MiB/s peer=1 tag=-1
+        0.401196 send end
+        0.401182 send in stackID 6 from threadID 0
+                 count=1 type=MPI_INT(4Bytes) rate=   0.2813 MiB/s peer=2 tag=-1
+        0.401196 send end
+        0.401182 send in stackID 6 from threadID 0
+                 count=1 type=MPI_INT(4Bytes) rate=   0.2813 MiB/s peer=3 tag=-1
+        0.401196 send end
+        0.401202 exit MPI_Bcast*<main<init
+        0.401202 call MPI_Finalize*<main<init
+        0.401213 exit MPI_Finalize*<main<init
+        0.401214 exit main<init
+        0.401204 exit init
+```

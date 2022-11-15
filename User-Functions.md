@@ -57,7 +57,8 @@ PROGRAM mat
          a(i,j) = (i-1)-(j-1)
          b(i,j) = (i-1)+(j-1)
          c(i,j) = 0.0 
-      END DO   END DO
+      END DO
+   END DO
    CALL vftrace_region_end("init_mat");
    ! MatMul
    CALL vftrace_region_begin(“op_mat");
@@ -91,3 +92,20 @@ Runtime profile
 ...
 ```
 ```bash
+$ gfortran -O3 -g -finstrument-functions -I{vftr_path}/include/ \
+   -o fregions.x fregions.F90 –L${vftr_path}/lib/ -lvftrace
+$ ./fregions.x
+$ cat fregions.x_all.log
+...
+Runtime profile
++-------+-----------+-----------+-----------+----------+--------+------+
+| Calls | t_excl[s] | t_excl[%] | t_incl[s] | Function | Caller | STID |
++-------+-----------+-----------+-----------+----------+--------+------+
+|     1 |     7.898 |      99.3 |     7.898 |   mat_op |   MAIN |    2 |
+|     1 |     0.053 |       0.7 |     0.053 | init_mat |   MAIN |    0 | 
+|     1 |     0.000 |       0.0 |     7.951 |     MAIN |   main |    3 | 
+|     1 |     0.000 |       0.0 |     7.951 |     main |   init |    1 | 
+|     0 |     0.000 |       0.0 |     0.000 |     init |   ---- |    4 | 
++-------+-----------+-----------+-----------+----------+--------+------+
+...
+```

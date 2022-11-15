@@ -1,6 +1,6 @@
 Welcome to the Vftrace wiki!
 
-# [[Vftrace usage]]
+# Vftrace Usage
 * [[Download and Compile]]
 * [[Link to Programs]]
 * [[Runtime Control]]
@@ -8,7 +8,7 @@ Welcome to the Vftrace wiki!
 * [[MPI load info]]
 * [[Treating large overhead]]
 
-# [[In-depth]]
+# Inner Workings
 * [[Function hooks]]
 * [[Call tree represenation]]
 * [[MPI Wrappers]]

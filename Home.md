@@ -1,7 +1,10 @@
 Welcome to the Vftrace wiki!
 
 # [[Vftrace usage]]
-* [[Environment variables]]
+* [[Obtain and Compile]]
+* [[Link to Programs]]
+* [[Runtime Control]]
+* [[User Functions]]
 * [[MPI load info]]
 * [[Treating large overhead]]
 

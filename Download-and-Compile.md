@@ -1,10 +1,10 @@
 # Download Vftrace
 Vftrace is freely available on [GitHub](https://github.com/SX-Aurora/Vftrace/) and can easily be cloned. Third party tools are included via the submodule system
-```
+```bash
 git clone --recursive https://github.com/SX-Aurora/Vftrace.git
 ```
 An already cloned repository without the third party tools can obtain them with
-```
+```bash
 git submodule update --init
 ```
 Alternatively you can download a fixed release [here](https://github.com/SX-Aurora/Vftrace/releases).
@@ -13,7 +13,7 @@ Alternatively you can download a fixed release [here](https://github.com/SX-Auro
 Vftrace uses autotools and automake as a build system.
 ## Prepare Source Directory
 The first step is to prepare the source folder is autoreconf it:
-```
+```bash
 $ autoreconf -if
 libtoolize: putting auxiliary files in '.'.
 libtoolize: copying file './ltmain.sh'
@@ -33,7 +33,7 @@ parallel-tests: installing './test-driver'
 ```
 ## Configure Build Directory
 The second step is to configure your build folder:
-```
+```bash
 $ <path-to-vftrace-source/configure \
    --prefix=<install-path> \
    CC=<c-compiler> \
@@ -55,13 +55,13 @@ The most important options are:
 Note that if libiberty is found during the configuration, c++ symbol demangling is automatically compiled in and applications need to be linked with `-liberty`.
 ## Build Vftrace
 After a successful configure Vftrace can be compiled:
-```
+```bash
 make -j <nprocs>
 ```
 If fortran is enabled the `-j <nprocs>` needs to be omitted to build in serial, due to fortran module dependencies that cannot be resolved by autotools.
 ## Test Vftrace
 Vftrace comes with an extensive test suite in order to check whether it was compiled correctly.
-```
+```bash
 make -j <nprocs> check
 ```
 Note that some (MPI-)tests might fail, not necessarily because of Vftrace not being compiled correctly, but due to non-standard compliant or buggy compilers/MPIs.

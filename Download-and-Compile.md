@@ -11,7 +11,7 @@ Alternatively you can download a fixed release [here](https://github.com/SX-Auro
 
 # Compile Vftrace
 Vftrace uses autotools and automake as a build system.
-The first step is to prepare the source folder is autoreconf if:
+The first step is to prepare the source folder is autoreconf it:
 ```
 $ autoreconf -if
 libtoolize: putting auxiliary files in '.'.

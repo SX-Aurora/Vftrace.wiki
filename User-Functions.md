@@ -31,7 +31,7 @@ int main() {
    }
    vftrace_region_end("init_mat");
    // MatMul
-   vftrace_region_begin(“op_mat");
+   vftrace_region_begin(“mat_op");
    for (int i=0; i<n; i++) {
       for (int k=0; k<n; k++) {
          for (int j=0; j<n; j++) {
@@ -39,7 +39,7 @@ int main() {
          }
       }   
    }
-   vftrace_region_end(“op_mat");
+   vftrace_region_end(“mat_op");
    free(a); free(b); free(c);
 }
 ```
@@ -61,7 +61,7 @@ PROGRAM mat
    END DO
    CALL vftrace_region_end("init_mat");
    ! MatMul
-   CALL vftrace_region_begin(“op_mat");
+   CALL vftrace_region_begin(“mat_op");
    DO j = 1, n
       DO k = 1, n
          DO i = 1, n
@@ -69,7 +69,7 @@ PROGRAM mat
          END DO
       END DO
    END DO
-   CALL vftrace_region_end(“op_mat");
+   CALL vftrace_region_end(“mat_op");
 END PROGRAM mat
 ```
 If it weren't obvious which section would be more time consuming it would be desirable to time them independently from each other without seperating each section into its own function/subroutine. Vftrace user regions allow to simply seperate them with two additional lines of code from the rest of the routine.

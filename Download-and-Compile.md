@@ -30,3 +30,23 @@ configure.ac:8: installing './install-sh'
 configure.ac:8: installing './missing'
 parallel-tests: installing './test-driver'
 ```
+The second step is to configure your build folder:
+```
+$ <path-to-vftrace-source/configure \
+   --prefix=<install-path> \
+   CC=<c-compiler> \
+   FC=<fortran-compiler> \
+   CXX=<c++-compiler>
+```
+The `--help` flag gives more available options.
+The most important options are:
+* --prefix=<install-path>: Path where Vftrace will be installed to. The subfolders `lib`, `include`, `bin`, `shared` will be automatically created.
+* --enable-fortran: Build Fortran interfaces for user functions, and Fortran MPI-wrappers, if MPI is enabled.
+* --enable-fortran08: Build Fortran08 MPI-wrappers, if MPI is enabled.
+* --enable-mpi: Build MPI-Wrappers and Vftrace code sections to profile MPI-parallel codes. If fortran and fortran08 are enabled the corresponding MPI-wrappers will be build as well.
+* --enable-omp: Builds Vftrace code sections to profile OpenMP parallelized codes. (This is currently disabled. Although compilers that support the required OMP-5.x callback system, to our knowledge all of them are broken and not able to properly profile applications.)
+* --enable-dynlib-tracing: Enable tracing of library functions loaded with `dlopen`. This option conflicts with `--with-cupti`.
+* --enable-self-profiling: Enable self-profiling of Vftrace. Only for Vftrace-developers.
+* --with-cupti=<cupti-path>: Enable CUDA or OpenCL profiling.
+* CC: C-compiler to be used. If `--enable-mpi` is given, CC needs to be given the MPI-Compiler (e.g. mpicc)
+* FC: Fortran-compiler to be used. If `--enable-mpi` is given, FC needs to be given the MPI-Compiler (e.g. mpif90)

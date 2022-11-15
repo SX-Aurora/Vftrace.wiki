@@ -2,7 +2,7 @@ Welcome to the Vftrace wiki!
 
 # Vftrace Usage
 * [[Download and Compile]]
-* [[Link to Programs]]
+* [[Application Profiling]]
 * [[Runtime Control]]
 * [[User Functions]]
 * [[MPI load info]]

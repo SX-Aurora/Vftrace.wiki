@@ -57,7 +57,7 @@ After a successful configure Vftrace can be compiled:
 ```
 make -j <nprocs>
 ```
-If fortran is enabled the `-j` needs to be omitted to build in serial, due to fortran module dependencies that cannot be resolved by autotools.
+If fortran is enabled the `-j <nprocs>` needs to be omitted to build in serial, due to fortran module dependencies that cannot be resolved by autotools.
 ## Test Vftrace
 Vftrace comes with an extensive test suite in order to check whether it was compiled correctly.
 ```

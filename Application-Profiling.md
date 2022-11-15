@@ -208,3 +208,5 @@ Vftrace configuration read from "config.json"
    }
 }
 ```
+# Sampling
+If sampling is activated in the configuration (seed [[Runtime Control#Sampling]])

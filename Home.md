@@ -1,7 +1,7 @@
 Welcome to the Vftrace wiki!
 
 # [[Vftrace usage]]
-* [[Obtain and Compile]]
+* [[Download and Compile]]
 * [[Link to Programs]]
 * [[Runtime Control]]
 * [[User Functions]]

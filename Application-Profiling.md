@@ -4,7 +4,7 @@ Vftrace requires instrumented functions in order to incercept and profile an app
 Compilers typically provide the `-finstrument-functions` flag to do so.
 During the linking step the Vftrace-lib path needs to be specified with `-L` and libvftrace needs to be linked with `-lvftrace`.
 ## Example
-```
+```C
 #include <stdio.h>
 int foo() {
    return 2;
@@ -17,19 +17,19 @@ int main(int argc, char** argv) {
    return 0;
 }
 ```
-```
+```bash
 $ gcc –finstrument-functions –c test.c
 $ gcc –o test.x test.o –L<vftrace-install-path>/lib/ -lvftrace
 ```
 Note that you need to link `-liberty` if Vftrace was compiled with `libiberty` support.
 # Profiling
 In order to profile an application linked to Vftrace it is executed in the same way as would be done without Vftrace:
-```
+```bash
 ./test.x
 mpirun -np 4 ./test.x # for MPI-codes 
 ```
 After the program successfully terminated it should have produces a logfile `<executable-name>_all.log`. If this logfile is not present it needs to be checked if vftrace was properly linked to the application. One way is to use `nm`, which lists the symbols present in the binray:
-```
+```bash
 $ nm <executable> | grep vftr_
 00000000000089d0 T vftr_accumulate_callprofiling
 00000000000089e0 T vftr_accumulate_callprofiling_overhead
@@ -151,7 +151,7 @@ Global call stacks:
 At the end of the logfile Vftrace writes the configuration that was used during profiling in form of a JSON file.
 More on how to use the configuration to tune Vftrace's run time behavior is layed out in detail in [[Runtime Control]].
 A typical configuration at the end of the logfile looks like this:
-```
+```json
 Vftrace configuration read from "config.json"
 {
    "off": false,
@@ -216,7 +216,7 @@ They are named <executable-name>_<rankID>.vfd.
 VFD-files are binary files where a timeline of the applications execution is recorded.
 It can be brought into human readable form with the `vftrace_vfd_dumb` tool (see [[Tools#vftrace_vfd_dumb]]).
 ### Example:
-```
+```C
 #include <stdlib.h>
 #include <mpi.h>
 
@@ -236,7 +236,7 @@ int main() {
    return 0;
 }
 ```
-```
+```bash
 mpicc -finstrument-functions -o test.x test.c -L<vftrace-install-path>/lib/ -lvftrace
 mpirun -np 4 ./test.x
 <vftrace-install-path>/bin/vftrace_vfd_dump test.x_0.log

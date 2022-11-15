@@ -62,6 +62,7 @@ Vftrace used memory:    208.33 KiB
 * Application time: An estimate by Vftrace, how much time was spend in the application and not in Vftrace related code sections for profiling.
 * Overhead: An estimate by Vftrace how much time was spend in Vftrace code sections for profiling. 
 * Vftrace used memory: An estimate of how much extra memory vftrace used during profiling.
+
 ## Runtime Profile Table
 The runtime profile table lists all (instrumented) functions and routines encountered during execution.
 If functions seem to be missing from the runtime profile table they may not have been instrumented correctly,
@@ -87,6 +88,7 @@ The columns are:
 * Function: Name/Symbol of the function.
 * Caller: Caller of the function. If a function is called by multiple other functions it appears multiple times in the profiling table. Vftrace takes the entire callstack of a function into account. In the example `foo` is called twice. Once by `main` once by `bar`, thus appears twice in the table.
 * STID: A unique ID used to identify the complete call history of this function call.
+
 ## Name Grouped Runtime Profile
 In addition to the runtime profile, where every call stack gets it's own entry, Vftrace can output a profile table, where the entries are summed over function names:
 ```
@@ -120,6 +122,7 @@ Communication profile
 * Function: Name/Symbol of the function.
 * Caller: Caller of the function. If a function is called by multiple other functions it appears multiple times in the profiling table. Vftrace takes the entire callstack of a function into account.
 * STID: A unique ID used to identify the complete call history of this function call.
+
 ## Global Call Stacks
 The profile tables contain a stack identification number `STID`.
 The table following the profile tables identifies the call stack of all encountered instrumented functions.
@@ -127,6 +130,7 @@ A callstack `foo<bar<main<init` can be interpreted like this:
 * foo was called by bar
 * bar was called by main
 * main was called by init
+
 The stack IDs are assigned deterministically by sorting hashed call-stack strings,
 thus appear to be randomly assigned.
 The stack ID is preceded by `STID` to make searching for specific IDs easier with grep, or within editors.

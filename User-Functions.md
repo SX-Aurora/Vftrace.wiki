@@ -109,3 +109,77 @@ Runtime profile
 +-------+-----------+-----------+-----------+----------+--------+------+
 ...
 ```
+# Pause / Resume
+The pause and resume functionality of vftrace allows to skip profiling certain parts of the code.
+This is desirable for several reasons. First if these parts are of no interest, thus would clutter the profiles making it less clear.
+Second if the instrumentation and thus profiling of them would introduce a massive overhead. Paused section bear almost no instrumentation overhead, in contrast to vftrace, where every function entry/exit comes with a certain amount of overhead.
+A third reason to pause profiling for certain sections is file size.
+The logfile and especially vfd-files can be considerably smaller if profiling is concentrated on a few regions of interest.
+Profiling can be paused by calling `vftrace_pause()` and resumed by calling `vftrace_resume()`.
+The paused section is included as its own entry in the profile table with the name `vftrace_pause`.
+It is important that `vftrace_pause()` and `vftrace_resume()` are called from within the same function.
+Otherwise it could break stacktree creation thus leading to useless profiles.
+## Example
+Here is a code example where the profile is cluttered by a bunch of initialization functions, making it harder to find the profiled function.
+```C
+#include <stdlib.h>
+#include <vftrace.h>
+double set1(int i, int v) {i*v/1.3;}
+void setall(int n, int v, double *a) {
+   for (int i=0; i<n; i++) {a[i] = set1(i,v);}
+}
+void init_a(int n, double *a){setall(n,1.0,a);}
+void init_b(int n, double *b){setall(n,2.0,b);}
+void init_c(int n, double *c){setall(n,0.0,c);}
+void triad(int n, double *a, 
+           double *b, double *c) {
+   for (int i=0; i<n; i++) {
+      c[i] = 0.1*c[i] + a[i]*b[i];
+   }   
+}
+int main() {
+   int n = 1024*1024*8;
+   double *a=(double*)malloc(n*sizeof(double));
+   double *b=(double*)malloc(n*sizeof(double));
+   double *c=(double*)malloc(n*sizeof(double));
+   vftrace_pause();
+   init_a(n, a); 
+   init_b(n, b); 
+   init_c(n, c); 
+   vftrace_resume();
+   triad(n,a,b,c);
+   free(a); free(b); free(c);
+}
+```
+The resulting profile without the pause and resume functionality is:
+```
+Runtime profile
++---------+-----------+-----------+-----------+----------+--------+------+
+|  Calls  | t_excl[s] | t_excl[%] | t_incl[s] | Function | Caller | STID |
++---------+-----------+-----------+-----------+----------+--------+------+
+| 8388608 |     1.661 |      18.2 |     1.661 |     set1 | setall |   10 |
+| 8388608 |     1.625 |      17.8 |     1.625 |     set1 | setall |    9 |
+|       1 |     1.580 |      17.3 |     3.241 |   setall | init_b |    7 | 
+|       1 |     1.539 |      16.9 |     3.163 |   setall | init_a |    3 | 
+| 8388608 |     1.370 |      15.0 |     1.370 |     set1 | setall |   11 |
+|       1 |     1.307 |      14.3 |     2.677 |   setall | init_c |    5 | 
+|       1 |     0.021 |       0.2 |     0.021 |    triad |   main |    0 | 
+|       1 |     0.011 |       0.1 |     9.113 |     main |   init |    4 | 
+|       1 |     0.000 |       0.0 |     3.241 |   init_b |   main |    1 | 
+|       1 |     0.000 |       0.0 |     2.677 |   init_c |   main |    6 | 
+|       1 |     0.000 |       0.0 |     3.163 |   init_a |   main |    2 | 
+|       0 |     0.000 |       0.0 |     0.000 |     init |   ---- |    8 | 
++---------+-----------+-----------+-----------+----------+--------+------+
+```
+Whereas the profile with pause/resume does not only show a faster overall execution time, but is also less cluttered:
+```
+Runtime profile
++-------+-----------+-----------+-----------+---------------+--------+------+
+| Calls | t_excl[s] | t_excl[%] | t_incl[s] |   Function    | Caller | STID |
++-------+-----------+-----------+-----------+---------------+--------+------+
+|     1 |     0.972 |      96.6 |     0.972 | vftrace_pause |   main |    3 | 
+|     1 |     0.021 |       2.0 |     0.021 |         triad |   main |    0 | 
+|     1 |     0.014 |       1.4 |     1.006 |          main |   init |    1 | 
+|     0 |     0.000 |       0.0 |     0.000 |          init |   ---- |    2 | 
++-------+-----------+-----------+-----------+---------------+--------+------+
+```

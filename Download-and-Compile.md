@@ -34,7 +34,7 @@ parallel-tests: installing './test-driver'
 ## Configure Build Directory
 The second step is to configure your build folder:
 ```bash
-$ <path-to-vftrace-source/configure \
+$ <path-to-vftrace-source>/configure \
    --prefix=<install-path> \
    CC=<c-compiler> \
    FC=<fortran-compiler> \

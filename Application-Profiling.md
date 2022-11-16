@@ -209,7 +209,7 @@ Vftrace configuration read from "config.json"
 }
 ```
 ## Sampling
-If sampling is activated in the configuration (see [[Runtime Control#Sampling]])
+If sampling is activated in the configuration (see [[Runtime Control#Config File]])
 an application writes a vfd-file in addition to a logfile.
 For MPI-parallel applications, every rank writes one.
 They are named <executable-name>_<rankID>.vfd.
@@ -265,7 +265,7 @@ Thread offset:   0x2c5
 * Start/End Date: Timestamp of when the application started/ended.
 * Processes: Process ID of this vfd-file and number of processes during application execution.
 * Threads: Number of OMP-threads that were used in total during application execution.
-* Sample interval: Minimum time in seconds between two consecutive samples (for more information check [[Runtime Control#Sampling]])
+* Sample interval: Minimum time in seconds between two consecutive samples (for more information check [[Runtime Control#Config File]])
 * Job runtime: Runtime of the application in seconds.
 * Samples: Number of samples that were taken during application execution and stored in this vfd-file
     * Function: Number of function-entry/exit samples.
@@ -276,7 +276,7 @@ These are only important for parsing the rest of the vfd-file.
 ### Stacks List
 The Stack list contains all callstacks that were encountered during application execution.
 They are numbered according to the order in which they were encountered during runtime.
-An asterisk at the end of a function name corresponds to a "precise" function (see [[Runtime Control#Sampling]]).
+An asterisk at the end of a function name corresponds to a "precise" function (see [[Runtime Control#Config File]]).
 ```
 Stacks list:
    0: init

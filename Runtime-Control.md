@@ -209,7 +209,7 @@ The default config is:
         the sample_interval should be ignored.
         User regions and MPI-Routines are always precise.
         Precisely sample functions are marked with an asterisk after the function name.
-        The example (`precise_functions="foo") shows how the entry and exit
+        The example (`precise_functions="foo"`) shows how the entry and exit
         of the `foo` function are sampled, although the last sample was less
         than the sample time of 0.005s ago. In contrast to that only the entry
         event of the bar function was sampled:

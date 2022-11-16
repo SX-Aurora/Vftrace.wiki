@@ -45,7 +45,7 @@ But you should see an extensive list of symbols starting with `vftr_`.
 If no `vftr_` symbols are present the linker flag order should be checked.
 `-lvftrace` should be at the end of the linker line in order to take precedence during linking.
 ## The Logfile
-By default Vftrace produces a logfile named <executable-name>_all.log, summarizing profiling information across all ranks.
+By default Vftrace produces a logfile named `<executable-name>_all.log`, summarizing profiling information across all ranks.
 At the very top of the logfile the used Vftrace version, start and end timestamp of your application execution, and a small disclaimer, can be found.
 ### Summary
 The summary gives an overview over your application execution timings.
@@ -212,7 +212,7 @@ Vftrace configuration read from "config.json"
 If sampling is activated in the configuration (see [[Runtime Control#Config File]])
 an application writes a vfd-file in addition to a logfile.
 For MPI-parallel applications, every rank writes one.
-They are named <executable-name>_<rankID>.vfd.
+They are named `<executable-name>_<rankID>.vfd`.
 VFD-files are binary files where a timeline of the applications execution is recorded.
 It can be brought into human readable form with the `vftrace_vfd_dumb` tool (see [[Tools#vftrace_vfd_dumb]]).
 ### Example:

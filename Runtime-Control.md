@@ -140,15 +140,53 @@ The default config is:
         | 29860703 |    19.763 |      98.1 |    19.763 |      12.897 |      fib_rec |   main |    1 |
         ...
         ```
-     * sort_table (Section)
-        * column
-        * ascending
-* name_grouped_profile_table
-    * show_table
-    * max_stack_ids
-    * sort_table
-        * column
-        * ascending
+     * sort_table (Section): This section determines how the runtime profile table should be sorted.
+        * column (String): Specifies which column of the profile table should be used to sort the table.
+            Possible values are: "time_exlc" (exclusive time), "time_incl" (inclusive time),
+            "calls" (number of  calls), "stack_id", "overhead", and "none".
+        * ascending (Boolean): Whether the table will be sorted in ascending,
+            or descending order regarding the selected column.
+* name_grouped_profile_table (Section): This section controls how the name grouped runtime profile table is printed in the logfile.
+    The runtime profile table has an entry for every unique call stack.
+    ```
+    Runtime profile
+    +-------+-----------+-----------+-----------+--------------+--------+------+
+    | Calls | t_excl[s] | t_excl[%] | t_incl[s] |   Function   | Caller | STID |
+    +-------+-----------+-----------+-----------+--------------+--------+------+
+    ...
+    |     1 |     0.000 |       0.0 |     0.000 |          foo |   bar1 |    8 | 
+    |     1 |     0.000 |       0.0 |     0.000 |          foo |   bar4 |    4 | 
+    |     1 |     0.000 |       0.0 |     0.000 |          foo |   bar2 |    0 | 
+    |     1 |     0.000 |       0.0 |     0.000 |          foo |   bar3 |    2 | 
+    ...
+    ```
+    The name grouped profile table has an entry for every unique function name.
+    ```
+    Runtime profile (Grouped by function name)
+    +-------+-----------+-----------+-----------+--------------+---------+
+    | Calls | t_excl[s] | t_excl[%] | t_incl[s] |   Function   |  STIDs  |
+    +-------+-----------+-----------+-----------+--------------+---------+
+    ...
+    |     4 |     0.000 |       0.0 |     0.000 |          foo | 0,2,4,8 |
+    ...
+    ```
+    * show_table (Boolean): Whether to print the name grouped runtime profile table.
+    * max_stack_ids (Number): Limits the number of stack IDs to be included in the STIDs column.
+        If the list is truncated it is indicated by tree dots.
+        ```
+        +-------+-----------+-----------+-----------+--------------+---------+
+        | Calls | t_excl[s] | t_excl[%] | t_incl[s] |   Function   |  STIDs  |
+        +-------+-----------+-----------+-----------+--------------+---------+
+        ...
+        |     4 |     0.000 |       0.0 |     0.000 |          foo | 0,2,... |
+        ...
+        ```
+    * sort_table (Section): This section determines how the name grouped runtime profile table should be sorted.
+        * column (String): Specifies which column of the name grouped profile table should be used to sort the table.
+            Possible values are: "time_exlc" (exclusive time), "time_incl" (inclusive time),
+            "calls" (number of  calls), "stack_id", "overhead", and "none".
+        * ascending (Boolean): Whether the table will be sorted in ascending,
+            or descending order regarding the selected column.
 * sampling
     * active
     * sample_interval

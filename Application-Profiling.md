@@ -214,7 +214,7 @@ an application writes a vfd-file in addition to a logfile.
 For MPI-parallel applications, every rank writes one.
 They are named `<executable-name>_<rankID>.vfd`.
 VFD-files are binary files where a timeline of the applications execution is recorded.
-It can be brought into human readable form with the `vftrace_vfd_dumb` tool (see [[Tools#vftrace_vfd_dumb]]).
+It can be brought into human readable form with the `vftrace_vfd_dump` tool (see [[Tools#vftrace_vfd_dump]]).
 ### Example:
 ```C
 #include <stdlib.h>

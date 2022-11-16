@@ -295,7 +295,7 @@ There are two kinds of samples.
 They consist of a timestamp in seconds since program start,
 followed by an action (call/exit) depending whether this sample corresponds to the call of a function or a return therefrom.
 Last is the callstack, the action was executed on. E.g. `0.401179 call foo<bar<main<init` after 0.4s the function `foo` was called by the function `bar`.
-#### Message samples
+#### Message Samples
 They consist of three lines.
 The first one consists of the time stamp when the message sending/receiving was started,
 the executed action send/recv,

@@ -187,20 +187,99 @@ The default config is:
             "calls" (number of  calls), "stack_id", "overhead", and "none".
         * ascending (Boolean): Whether the table will be sorted in ascending,
             or descending order regarding the selected column.
-* sampling
-    * active
-    * sample_interval
-    * outbuffer_size
-    * precise_functions
-* mpi
-    * show_table
-    * log_messages
-    * only_for_ranks
-    * show_sync_time
-    * show_callpath
-    * sort_table
-        * column
-        * ascending
+* sampling (Section): This section controls the sampling of function events,
+    messages, and writing of vfd-files (see [[Application Profiling#Sampling]]).
+    * active (Boolean): Whether to activate sampling and writing of vfd-files.
+    * sample_interval (Number): Shortest duration between two consecutive samples.
+        A larger interval helps keeping the filesize small, but might miss important information.
+        Setting this to `0` or negative values enables sampling of every event.
+        Function entry/exit events are ignored until the `sample_interval` timer expired since the last sample was taken.
+        An exception are precise functions (see `precise_functions`).
+        This example shows that the exit of the foo function is skipped,
+        because the events were too close together. 
+        ```
+        Stack and message samples:
+                0.004959 call main<init
+                1.016018 call foo<main<init
+                2.016375 call foo<main<init
+                2.016381 exit init
+        ```
+    * outbuffer_size (Number): Size of vfd output buffer in MiB.
+    * precise_functions (String): Regular expression defining for which functions
+        the sample_interval should be ignored.
+        User regions and MPI-Routines are always precise.
+        Precisely sample functions are marked with an asterisk after the function name.
+        The example (`precise_functions="foo") shows how the entry and exit
+        of the `foo` function are sampled, although the last sample was less
+        than the sample time of 0.005s ago. In contrast to that only the entry
+        event of the bar function was sampled:
+        ```
+        Stack and message samples:
+                0.005213 call main<init
+                1.014496 call bar<main<init
+                1.014504 call foo*<main<init
+                1.014505 exit foo*<main<init
+                1.014506 exit init
+        ```
+* mpi (Section): This section controls the collection of MPI information during runtime 
+    and the printing of the communication profile table.
+    * show_table (Boolean): Whether to show the communication profile in the logfile
+        (see [[Application Profiling#Communication Profile]] for more information)..
+    * log_messages (Boolean): Whether to gather message information
+        for the communication profile
+        (see [[Application Profiling#Communication Profile]])
+        and take samples for the vfd-files
+        (see [[Application Profiling#Message Samples]]).
+    * only_for_ranks (String): Specifies for which ranks messages should be logged.
+        Only if both of the participating ranks appear in the range list the message
+        is logged.
+        The title of the communication profile table in the logfiles contains the included ranks.
+        Valid values are "none", "all", "a-b", "a,b", or a mix of the latter two.
+        E.g. "0,3" will only log messages between ranks 0 and 3:
+        ```
+                1.367125 call MPI_Bcast*<main<init
+                1.367127 send in stackID 5 from threadID 0
+                         count=1 type=MPI_INT(4Bytes) rate=   0.1238 MiB/s peer=0 tag=-1
+                1.367158 send end
+                1.367127 send in stackID 5 from threadID 0
+                         count=1 type=MPI_INT(4Bytes) rate=   0.1238 MiB/s peer=3 tag=-1
+                1.367158 send end
+                1.367162 exit MPI_Bcast*<main<init
+        ```
+    * show_sync_time (Boolean): If active collective blocking communication is preceded
+        by a barrier with the same communicator as the communication routine.
+        The time until all ranks arrive at the barrier is measured
+        and included into the runtime profile as `MPI_<function_name>_sync`.
+        This enables insight into load imbalances which lead to waiting periods
+        due to waiting for communication. 
+        ```
+        Runtime profile
+        +-------+-----------+-----------+-----------+----------------+-----------+------+
+        | Calls | t_excl[s] | t_excl[%] | t_incl[s] |    Function    |  Caller   | STID |
+        +-------+-----------+-----------+-----------+----------------+-----------+------+
+        |     4 |     2.009 |      36.7 |     2.009 | MPI_Bcast_sync | MPI_Bcast |    1 | 
+        |     4 |     0.008 |       0.1 |     2.017 |      MPI_Bcast |      main |    2 |
+        ... 
+        ```
+    * show_callpath (Boolean): Whether to include a column containing the complete
+        callstack as shown [[Application Profiling#Global Call Sacks]].
+        This can make the tables extremely wide and unreadable, but
+        unnecessitates the need to lookup the StackID in the global call stack list.
+        ```
+        +----------+------------------+------------------+------------------+------------------+------------------+-----------+--------+------+---------------------+
+        | Messages | avg send size[B] | avg recv size[B] | avg send BW[B/s] | avg recv BW[B/s] | avg comm time[s] | Function  | Caller | STID |      Callpath       |
+        +----------+------------------+------------------+------------------+------------------+------------------+-----------+--------+------+---------------------+
+        |        7 |        4.000e+00 |        4.000e+00 |        3.219e+05 |       9.903e-315 |        5.853e-04 | MPI_Bcast |   main |    1 | MPI_Bcast<main<init |
+        +----------+------------------+------------------+------------------+------------------+------------------+-----------+--------+------+---------------------+
+        ```
+    * sort_table (Section): This section determines how the communication profile table should be sorted.
+        * column (String): Specifies which column of the communication profile table should be used to sort the table.
+            Possible values are: "messages" (number of messages), "send_size" (average send message size),
+            "recv_size" (average recv message size), "send_bw" (average send bandwidth),
+            "recv_bw" (average recv bandwidth), "calls" (number  of  calls),
+            "comm_time" (time spend in communication), "stack_id", and "none".
+        * ascending (Boolean): Whether the table will be sorted in ascending,
+            or descending order regarding the selected column.
 * cuda
     * show_table
     * sort_table

@@ -6,7 +6,6 @@ Welcome to the Vftrace wiki!
 * [[Runtime Control]]
 * [[User Functions]]
 * [[Tools]]
-* [[MPI load info]]
 * [[Treating large overhead]]
 
 # Inner Workings

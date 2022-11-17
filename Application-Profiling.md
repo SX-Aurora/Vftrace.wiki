@@ -60,8 +60,8 @@ overhead:                 0.00 s
 Vftrace used memory:    208.33 KiB
 ```
 * Total runtime: Time in seconds between start and termination of the execution.
-* Application time: An estimate by Vftrace, how much time was spend in the application and not in Vftrace related code sections for profiling.
-* Overhead: An estimate by Vftrace how much time was spend in Vftrace code sections for profiling. 
+* Application time: An estimate by Vftrace, how much time was spent in the application and not in Vftrace related code sections for profiling.
+* Overhead: An estimate by Vftrace how much time was spent in Vftrace code sections for profiling. 
 * Vftrace used memory: An estimate of how much extra memory vftrace used during profiling.
 
 ### Runtime Profile Table
@@ -83,15 +83,16 @@ Runtime profile
 ```
 The columns are:
 * Calls: How often this function was called during execution.
-* t_excl[s]: Time in seconds spend in this function, excluding time spend in further instrumented functions called by this function. By default the table is sorted by this column in descending order.
-* t_excl[%]: Percentage of total runtime spend in this function, excluding time spend in further instrumented functions called by this function.
-* t_incl[s]: Time in seconds spend in this function, including time spend in further instrumented functions called by this function.
-* Function: Name/Symbol of the function.
+* t_excl[s]: Time in seconds spent in this function, excluding time spent in further instrumented functions called by this function. By default the table is sorted by this column in descending order.
+* t_excl[%]: Percentage of total runtime spent in this function, excluding time spent in further instrumented functions called by this function.
+* t_incl[s]: Time in seconds spent in this function, including time spent in further instrumented functions called by this function.
+* Function: Name/Symbol of the function. In case of C++, this name can be very convoluted. Setting `demangle_cxx` in the config file make Vftrace demangle the function names, making them easier to read.
 * Caller: Caller of the function. If a function is called by multiple other functions it appears multiple times in the profiling table. Vftrace takes the entire callstack of a function into account. In the example `foo` is called twice. Once by `main` once by `bar`, thus appears twice in the table.
 * STID: A unique ID used to identify the complete call history of this function call. The IDs are translated into stacks in [[Application Profiling#Global Call Stacks]].
 
 ### Name Grouped Runtime Profile
-In addition to the runtime profile, where every call stack gets it's own entry, Vftrace can output a profile table, where the entries are summed over function names:
+In addition to the runtime profile, where every call stack gets it's own entry, Vftrace can output a profile table, where all entries are summed over function names. It can be activated by setting the `show_table` variable in the `name_grouped_profile_table` section of the config file.
+The table looks like this:
 ```
 Runtime profile (Grouped by function name)
 +-------+-----------+-----------+-----------+----------+-------+
@@ -105,8 +106,8 @@ Runtime profile (Grouped by function name)
 ```
 ### Communication Profile
 If MPI is enabled Vftrace outputs a communication profile in the logfile.
-It gives you information about the amount, size, and bandwidth of messages exchanged between ranks.
-It looks like this:
+It gives you information about the amount, size, and bandwidth of messages exchanged between ranks. It can be activated by setting the `show_table` value of the `mpi` section in the config file.
+The table looks like this:
 ```
 Communication profile
 +----------+------------------+------------------+------------------+------------------+------------------+-----------+--------+------+
@@ -119,7 +120,7 @@ Communication profile
 * Messages: Number of messages send and received in total by all ranks for this function.
 * avg send/recv size[B]: Average size in Bytes of send/received messages.
 * avg send/recv BW[B/s]: Average bandwidth in Bytes per second of send/received messages.
-* avg comm time[s]: Time in seconds spend in communication routine (blocking calls), or until a request was fulfilled (non-blocking calls).
+* avg comm time[s]: Time in seconds spent in communication routine (blocking calls), or until a request was fulfilled (non-blocking calls).
 * Function: Name/Symbol of the function.
 * Caller: Caller of the function. If a function is called by multiple other functions it appears multiple times in the profiling table. Vftrace takes the entire callstack of a function into account.
 * STID: A unique ID used to identify the complete call history of this function call. The IDs are translated into stacks in [[Application Profiling#Global Call Stacks]].

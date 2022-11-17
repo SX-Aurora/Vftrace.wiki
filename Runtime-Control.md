@@ -1,11 +1,11 @@
 The runtime behavior and output can be controlled
-using a set of environment variables and a config file.
+using two environment variables and a configuration file.
 # Environment Variables
 Vftrace checks for two environment variables upon launch of the application.
 ## VFTR_OFF
-Setting `VFTR_OFF` deactivates profiling by vftrace. This option takes precedence over any other setting.
-Possible values to switch vftrace off are: “Yes”, “True”, “1”.
-Possible values to switch vftrace on are: “No”, “False”, “0”.
+Setting `VFTR_OFF` deactivates profiling by Vftrace. This option takes precedence over any other settings.
+Possible values to switch Vftrace off are: “Yes”, “True”, “1”.
+Possible values to switch Vftrace on are: “No”, “False”, “0”.
 Default is: “False”
 ```bash
 export VFTR_OFF="yes"
@@ -22,12 +22,12 @@ export VFTR_CONFIG=config.json
 ```
 
 # Config File
-The config file defines the runtime behavior of Vftrace and fine tunes the contents of the log files.
-In order to use a file as config it needs to be exported with the `VFTR_CONFIG` environment variable (see [[Runtime Control#VFTR_CONFIG]]).
-The used configuration in JSON format can be found appended to the logfiles (see [[Application Profiling#Configuration]]).
-A config file with default settings can be found in the manpages for vftrace, or generated with the vftrace_generate_default_config tool (see [[Tools#vftrace_generate_default_config]]).
+The config file defines the runtime behavior of Vftrace and finetunes the contents of the log files.
+In order to use a file as a config it needs to be exported with the `VFTR_CONFIG` environment variable (see [[Runtime Control#VFTR_CONFIG]]).
+The used configuration in JSON format, including default values, can be found appended to the logfiles (see [[Application Profiling#Configuration]]).
+A config file with default settings can be found in the manpages for Vftrace, or generated with the vftrace_generate_default_config tool (see [[Tools#vftrace_generate_default_config]]).
 If no config file is given the default config is used.
-To check a config file for correctness and compatibility with vftrace the `vftrace_check_config` tool is provided (see [[Tools#vftrace_check_config]]).
+To check a config file for correctness and compatibility with Vftrace the `vftrace_check_config` tool is provided (see [[Tools#vftrace_check_config]]).
 The default config is:
 ```json
 {
@@ -86,17 +86,18 @@ The default config is:
 }
 ```
 * off (Boolean): turn on/off vftrace profiling.
-* output_directory (String): Directory for log-and vfd-files.
-* outfile_basename (String): Basename for log-and vfd-files (<basename>_all.log).
-    null results in the executable name as basename.
+* output_directory (String): Directory for log- and vfd-files.
+* outfile_basename (String): Basename for log- and vfd-files (<basename>_all.log).
+    Setting it to `null` results in the executable name as basename.
 * logfile_for_ranks (String): Specifies which ranks get local log-files.
     Valid values are "none", "all", "a-b", "a,b", or a mix of the latter two.
     E.g. "2,3,5-8,11,13" will generate local log-files for ranks 2,3,5,6,7,8,11,13.
 * print_config (Boolean): Whether to append the used config to the logfile.
-* strip_module_names (Boolean): Whether to strip module names from fortran symbols to make them more readable.
-    Example: `my_lengthy_module_MOD_my_function` will be stripped to `my_function`.
+* strip_module_names (Boolean): Whether to strip module names from Fortran symbols to make them more readable.
+    Example: `my_lengthy_module_MOD_my_function` will be stripped to `my_function`. The separator of module and function name
+    depends on the compiler. We check for the most common ones, but in rare cases, when a different separator is used, this option might not work.
 * demangle_cxx (Boolean): Whether to demangle C++ symbols to make them more readable.
-    This requires vftrace to be build with `libiberty` support and the application to be linked to `-liberty`.
+    This requires Vftrace to be build with `libiberty` support and the application to be linked to `-liberty`.
     Example: `_Z9quicksortIiEviPT` and `_Z9quicksortIdEviPT` will both be demangled to `quicksort`.
 * profile_table (Section): This section controls how the runtime profile table is printed in the logfile.
     * show_table (Boolean): Whether to print the runtime profile table.
@@ -105,7 +106,7 @@ The default config is:
         The `Imbalances[%]` column shows the largest deviation
         (positive value = more than average; negative value = less than average) from the average time 
         among all ranks in percent.
-        The `on rank` shows the rank number on which this largest diviation occoured.
+        The `on rank` shows the rank number on which this largest deviation occurred.
         In the following example the routine `work2` might need optimization an better load balancing,
         as it has to much work, compared to the average rank in this routine.
         ```
@@ -128,8 +129,8 @@ The default config is:
         |     1 |     0.000 |       0.0 |     0.000 |          foo |    bar |    5 |      foo<bar<main<init |
         ...
         ```
-    * show_overhead (Boolean): Whether to include a column containing the function specific vftrace overhead.
-        This helps to identify functions where the runtime is small compared to the overhead introduced by vftrace.
+    * show_overhead (Boolean): Whether to include a column containing the function specific Vftrace overhead.
+        This helps to identify functions where the runtime is small compared to the overhead introduced by Vftrace.
         If a function has a high overhead compared to its exclusive time and has a high callcount,
         the chances are good, that the pure call overhead (without a profiler) will be significant as well.
         To reduce the functions impact on the profile it could be excluded from the instrumentation.
@@ -172,7 +173,7 @@ The default config is:
     ```
     * show_table (Boolean): Whether to print the name grouped runtime profile table.
     * max_stack_ids (Number): Limits the number of stack IDs to be included in the STIDs column.
-        If the list is truncated it is indicated by tree dots.
+        If the list is truncated it is indicated by three dots.
         ```
         +-------+-----------+-----------+-----------+--------------+---------+
         | Calls | t_excl[s] | t_excl[%] | t_incl[s] |   Function   |  STIDs  |
@@ -191,7 +192,7 @@ The default config is:
     messages, and writing of vfd-files (see [[Application Profiling#Sampling]]).
     * active (Boolean): Whether to activate sampling and writing of vfd-files.
     * sample_interval (Number): Shortest duration between two consecutive samples.
-        A larger interval helps keeping the filesize small, but might miss important information.
+        A larger interval helps keeping the file size small, but might miss important information.
         Setting this to `0` or negative values enables sampling of every event.
         Function entry/exit events are ignored until the `sample_interval` timer expired since the last sample was taken.
         An exception are precise functions (see `precise_functions`).
@@ -207,8 +208,8 @@ The default config is:
     * outbuffer_size (Number): Size of vfd output buffer in MiB.
     * precise_functions (String): Regular expression defining for which functions
         the sample_interval should be ignored.
-        User regions and MPI-Routines are always precise.
-        Precisely sample functions are marked with an asterisk after the function name.
+        User regions and MPI routines are always precise.
+        Precisely sampled functions are marked with an asterisk after the function name.
         The example (`precise_functions="foo"`) shows how the entry and exit
         of the `foo` function are sampled, although the last sample was less
         than the sample time of 0.005s ago. In contrast to that only the entry
@@ -246,7 +247,7 @@ The default config is:
                 1.367158 send end
                 1.367162 exit MPI_Bcast*<main<init
         ```
-    * show_sync_time (Boolean): If active collective blocking communication is preceded
+    * show_sync_time (Boolean): If active collective blocking communication is preceeded
         by a barrier with the same communicator as the communication routine.
         The time until all ranks arrive at the barrier is measured
         and included into the runtime profile as `MPI_<function_name>_sync`.

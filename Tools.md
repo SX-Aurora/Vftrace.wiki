@@ -1,6 +1,6 @@
-Vftrace comes with a set of tools to
+Vftrace comes with a set of tools, installed in the `bin` directory.
 # vftrace_generate_default_config
-`vftrace_generate_default_config` writes the default values of all Vftrace configuration options to stdout as as json format, ready to modify and use. In order to use the generated config it needs to be exported with the environment variable `VFTR_CONFIG`. For more information on config files check [[Runtime Control]].
+`vftrace_generate_default_config` writes the default values of all Vftrace configuration options to stdout in json format. In order to use the generated config it needs to be exported with the environment variable `VFTR_CONFIG`. For more information on config files check [[Runtime Control]].
 ```bash
 <vftrace-install-dir>/bin/vftrace_generate_default_config > config.json
 export VFTR_CONFIG=config.json
@@ -23,6 +23,7 @@ For more information on config files check [[Runtime Control]].
 ```bash
 <vftrace-install-dir>/bin/vftrace_check_config config.json
 ```
+Note that the tool is not able to check the json file for correct syntax. To do so, we refer e.g. to https://jsonlint.com/. 
 ## Examples
 ### Correctness of JSON format:
 A double comma as object delimiter is prohibited.
@@ -70,7 +71,7 @@ For more information about vfd-files check [[Application Profiling#Sampling]].
 TODO
 
 # self_profiling_analyzer
-If vftrace was configured with `--enable-self-profiling` (see [[Download and Compile#Configure Build Directory]]) vftrace will profile itself while profiling an application. The resulting self_profile is a binary file which can be converted to a human readable format using the `self_profiling_analyzer`.
+If Vftrace was configured with `--enable-self-profiling` (see [[Download and Compile#Configure Build Directory]]), it will profile itself during application profiling. The resulting self_profile is a binary file which can be converted to an ASCII file using the `self_profiling_analyzer`.
 ```bash
 $ <vftrace-install-dir>/bin/self_profiling_analyzer 123456.self_prof
 ```

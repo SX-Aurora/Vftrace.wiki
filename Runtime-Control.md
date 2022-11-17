@@ -38,6 +38,7 @@ The default config is:
    "print_config": true,
    "strip_module_names": false,
    "demangle_cxx": false,
+   "include_cxx_prelude": false,
    "profile_table": {
       "show_table": true,
       "show_calltime_imbalances": false,
@@ -99,6 +100,46 @@ The default config is:
 * demangle_cxx (Boolean): Whether to demangle C++ symbols to make them more readable.
     This requires Vftrace to be build with `libiberty` support and the application to be linked to `-liberty`.
     Example: `_Z9quicksortIiEviPT` and `_Z9quicksortIdEviPT` will both be demangled to `quicksort`.
+* include_cxx_prelude (Boolean): Whether to profile instrumented function that are called before main in C++.
+    If global static variables are initialized with function calls, or if constructors are used code can be
+    executed before main was called. In rare cases this can break the stacktree construction in vftrace.
+    Omitting the prelude leads to cleaner profiles.
+    Example:
+    ```
+    void before_main(void) {
+       return 1;
+    }
+    static int dummy = before_main();
+    int main() {
+       return 0;
+    }
+    ```
+    `before_main` is executed before `main` is called.
+    The default is to delay profiling until main was called, leading to a profile like:
+    ```
+    Runtime profile
+    +-------+-----------+-----------+-----------+----------+--------+------+
+    | Calls | t_excl[s] | t_excl[%] | t_incl[s] | Function | Caller | STID |
+    +-------+-----------+-----------+-----------+----------+--------+------+
+    |     1 |     0.000 |     100.0 |     0.000 |     main |   init |    0 |
+    |     0 |     0.000 |       0.0 |     0.000 |     init |   ---- |    1 |
+    +-------+-----------+-----------+-----------+----------+--------+------+
+    ````
+    Excluding the prelude from the profile can lead to a mismatch in the total runtime and the sum of exclusive times.
+    If the function in the prelude are to be profiled this option can be set to `true`
+    leading to inclusion of `before_main` (as well as other prelude related symbols) into the profile:
+    ```
+    Runtime profile
+    +-------+-----------+-----------+-----------+-------------------------------------------------+-------------------------------------------------+------+
+    | Calls | t_excl[s] | t_excl[%] | t_incl[s] |                    Function                     |                     Caller                      | STID |
+    +-------+-----------+-----------+-----------+-------------------------------------------------+-------------------------------------------------+------+
+    |     1 |     0.000 |      33.1 |     0.000 | _Z41__static_initialization_and_destruction_0ii |                 _GLOBAL__sub_I__Z11before_mainv |    2 | 
+    |     1 |     0.000 |      30.7 |     0.000 |                 _GLOBAL__sub_I__Z11before_mainv |                                            init |    4 | 
+    |     1 |     0.000 |      22.0 |     0.000 |                                            main |                                            init |    1 | 
+    |     1 |     0.000 |      14.3 |     0.000 |                                _Z11before_mainv | _Z41__static_initialization_and_destruction_0ii |    0 | 
+    |     0 |     0.000 |       0.0 |     0.000 |                                            init |                                            ---- |    3 | 
+    +-------+-----------+-----------+-----------+-------------------------------------------------+-------------------------------------------------+------+
+    ```
 * profile_table (Section): This section controls how the runtime profile table is printed in the logfile.
     * show_table (Boolean): Whether to print the runtime profile table.
     * show_calltime_imbalances (Boolean): Whether to include columns on the calltime imbalances across ranks.

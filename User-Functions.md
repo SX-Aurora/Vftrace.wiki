@@ -112,7 +112,7 @@ Runtime profile
 # Pause / Resume
 The pause and resume functionality of vftrace allows to skip profiling certain parts of the code.
 This is desirable for several reasons. First if these parts are of no interest, thus would clutter the profiles making it less clear.
-Second if the instrumentation and thus profiling of them would introduce a massive overhead. Paused section bear almost no instrumentation overhead, in contrast to vftrace, where every function entry/exit comes with a certain amount of overhead.
+Second if the instrumentation and thus profiling of them would introduce a massive overhead. Paused section bear almost no instrumentation overhead, in contrast to Vftrace, where every function entry/exit comes with a certain amount of overhead.
 A third reason to pause profiling for certain sections is file size.
 The logfile and especially vfd-files can be considerably smaller if profiling is concentrated on a few regions of interest.
 Profiling can be paused by calling `vftrace_pause()` and resumed by calling `vftrace_resume()`.

@@ -4,6 +4,7 @@ Welcome to the Vftrace wiki!
 * [[Download and Compile]]
 * [[Application Profiling]]
 * [[Runtime Control]]
+* [[GPU Profiling]]
 * [[User Functions]]
 * [[Tools]]
 * [[Treating large overhead]]

@@ -82,42 +82,30 @@ This ensures that the first action the code executes is [[Initialization]] of th
 Within `vftr_initialize` the function pointers are reassigned depending on the users settings.
 
 ## Off-Hooks
-If the settings turn off Vftrace ([[Runtime Control#Environment Variables]]), the function pointers are both set to two an empty function:
-```C
-// off_hooks.c
-void vftr_function_hook_off(void *func, void *call_site) {
-   (void) func;
-   (void) call_site;
-}
-```
+If the settings turn off Vftrace ([[Runtime Control#Environment Variables]]),
+the function pointers are both set to two an empty function named `vftr_function_hook_off`.
 Reassigning the function pointers two the off_hooks is the most efficient way to deactivate vftrace.
 Otherwise it would require a check if vftrace is active of not each time a function is called or returned from.
 
 ## Pre-Hooks
-If the settings require not to include a c++-prelude ([[Runtime Control#Environment Variables]]) the function pointers are reassigned to the pre_hooks:
-```C
-void vftr_pre_hook_function_entry(void *func, void *call_site) {
-   uintptr_t func_addr = (uintptr_t) func;
-...
- 25       // skip everything in the programs execution until
- 26       // main is called.
- 27       // There are c++ programs that execute a lot of inconsitently
- 28       // instrumented code before calling main.
- 29       // This skips all this, as it can break vftrace.
- 30       if (!strcmp(func_name_cpy, "main")) {
- 31          // assign the appropriate function hooks to handle sampling.
- 32          vftr_set_enter_func_hook(vftr_function_entry);
- 33          vftr_set_exit_func_hook(vftr_function_exit);
- 34 
- 35          // execute the actual function entry hook.
- 36          vftr_function_entry(func, call_site);
- 37       }
- 38       free(func_name_cpy);
- 39    }
- 40 }
- 41 
- 42 void vftr_pre_hook_function_exit(void *func, void *call_site) {
- 43    (void) func;
- 44    (void) call_site;
- 45 }
-```
+If the settings require not to include a c++-prelude ([[Runtime Control#Environment Variables]])
+the function pointers are reassigned to the pre_hooks named
+`vftr_pre_hook_function_entry` and `vftr_pre_hook_function_exit`
+The entry-pre-hook checks if the entered function is `main`.
+If not it returns, thus skipping everything before `main`.
+If it is, the hook-function pointers are reassigned to the [[Profiling-Hooks].
+The exit-pre-hook is empty, as no special operation is needed to skip c++-preludes on exiting a function.
+
+# Profiling-Hooks
+The profiling-hooks (`vftr_function_entry` and `vftr_function_exit`) execute the main function profiling activities in Vftrace.
+First the entry-hook will take a timestamp marking the entry time for the function.
+Next the current stack (see [[Stacks]]) for the current threadstack (see [[Threadstacks]]) are identified.
+`vftr_update_threadstack_function` pushes the called function onto the thread-local stack.
+`vftr_sample_function_entry` optionally samples the function entry event (see [[Application Profiling#Sampling]])
+Last but not least the call-profiling and vftrace-overhead information is collected before resuming the user-code execution.
+The exit-hook works very similar, but the thread-local stack is popped and the collected profile information is accumulated in the stacktree.
+
+# Pause-Hooks
+If the application profiling is paused (see [[User-Functions#pause--resume]]) the hook-function pointers are reassigned to the `vftr_function_hook_pause` function.
+The profiler will behave as if it is not active until the profiling is resumed.
+This reassigns the hook-functions previous to the pausing.

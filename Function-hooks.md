@@ -27,10 +27,40 @@ call    __cyg_profile_func_exit@PLT
 popq    %rbp
 ...
 ```
-By defining the called hook-functions
+By defining the called hook-functions (`__cyg_profile_func_enter` and `__cyg_profile_func_exit`) the code execution can be followed:
+```C
+// hooks.c
+#include <stdio.h>
+void __cyg_profile_func_enter(void *this_fn, void *call_site) {
+  printf("ENTER: %p, from %p\n", this_fn, call_site);
+}
+void __cyg_profile_func_exit(void *this_fn, void *call_site) {
+  printf("EXIT:  %p, from %p\n", this_fn, call_site);
+}
+```
+```C
+// test.c
+#include <stdio.h>
+int foo() {return 2;}
+int bar() {return 1;}
+int main() {
+  printf("foo=%d bar=%d\n", foo(), bar());
+}
+```
+```bash
+$ gcc -c                        hooks.c
+$ gcc -c -finstrument-functions test.c
+$ gcc -o test.x test.o hooks.o
+$ ./test.x
+ENTER: 0x55fdde7b31cb, from 0x7f95ebaf50b3   # Calling main
+ENTER: 0x55fdde7b318a, from 0x55fdde7b31fc   # Calling foo
+EXIT:  0x55fdde7b318a, from 0x55fdde7b31fc   # Return from foo
+ENTER: 0x55fdde7b3149, from 0x55fdde7b3208   # Calling bar
+EXIT:  0x55fdde7b3149, from 0x55fdde7b3208   # Return from bar
+foo=2 bar=1
+EXIT:  0x55fdde7b31cb, from 0x7f95ebaf50b3   # Return from main
+```
 
-activated by the flag `-finstrument-functions`.
-With this setting, so-called function hooks are included before every function entry and after every function exit. These hooks, called `__cyg_profile_func_enter` and `__cyg_profile_func_exit` can be used to intercept a programs execution and run custom code at every function entry and exit. Consider this example:
 
 ```C
 void __cyg_profile_func_enter (void *, void *) __attribute__((no_instrument_function));

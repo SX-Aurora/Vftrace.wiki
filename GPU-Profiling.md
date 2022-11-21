@@ -40,7 +40,7 @@ Total CUDA time:          4.63 s
    Memcpy:                3.18 s
    Other:                 0.93 s
 ```
-Here, you see the three components in which the GPU times are split up: Compute, Memcpy and Other. "Compute" contains the runtime spent in blocking computation kernels. "Memcpy" comprises data movements to and from the device. All other events are contained in "Other", especially wait times. In this case, the computation time of asynchronous kernels are actually included here. For more information on CUpti callback IDs, see here.
+Here, you see the three components in which the GPU times are split up: Compute, Memcpy and Other. "Compute" contains the runtime spent in blocking computation kernels. "Memcpy" comprises data movements to and from the device. All other events are contained in "Other", especially wait times. In this case, the computation time of asynchronous kernels are actually included here.
 
 Next in the profile list, there is the usual Vftrace profile:
 ```

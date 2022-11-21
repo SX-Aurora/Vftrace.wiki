@@ -1,6 +1,39 @@
-Most compilers (footnote gcc, icc, ncc) support a feature called function instrumentation, activated by the flag `-finstrument-functions`. With this setting, so-called function hooks are included before every function entry and after every function exit. These hooks, called `__cyg_profile_func_enter` and `__cyg_profile_func_exit` can be intercepted and filled with his own code. Consider this example:
+# Intercepting Function Calls
+Most compilers (e.g. gcc, icc, ncc, clang) support a feature called function instrumentation (activated by `-finstrument-functions`), where a call to a so called function hook is inserted into the assembled source code before the actual call is executed:
+```C
+int foo() {
+   return 0;
+}
+int main() {
+   return foo();
+}
+```
+```bash
+$ gcc -S
+...
+movl    $0, %eax
+call    foo
+popq    %rbp
+...
+```
+```bash
+$ gcc -S -finstrument-functions
+...
+call    _cyg_profile_func_enter@PLT
+movl    $0, %eax
+call    foo 
+...
+call    __cyg_profile_func_exit@PLT
+popq    %rbp
+...
+```
+By defining the called hook-functions
 
-```void __cyg_profile_func_enter (void *, void *) __attribute__((no_instrument_function));
+activated by the flag `-finstrument-functions`.
+With this setting, so-called function hooks are included before every function entry and after every function exit. These hooks, called `__cyg_profile_func_enter` and `__cyg_profile_func_exit` can be used to intercept a programs execution and run custom code at every function entry and exit. Consider this example:
+
+```C
+void __cyg_profile_func_enter (void *, void *) __attribute__((no_instrument_function));
 void __cyg_profile_func_exit (void *, void *) __attribute__((no_instrument_function));
 
 void __cyg_profile_func_enter (void *func, void *caller) {

@@ -67,5 +67,19 @@ There are two things to notice. First, there exist many symbols which are not pr
 
 Finally, we give a summary of all CUDA calls encountered during the application's run, i.e. all the functions which evoked a CUpti callback:
 ```
+--Cuda Summary--
+Using 4 GPUs: NVIDIA A100-SXM4-80GB
+Visible GPUs: all
++------+-----------------------+------+--------+--------------+-------------+------------+-----------------+-----------------+
+| STID |       cudaName        | CBID | #Calls | t_compute[s] | t_memcpy[s] | t_other[s] | Host->Device[B] | Device->Host[B] |
++------+-----------------------+------+--------+--------------+-------------+------------+-----------------+-----------------+
+|    0 |            cudaMemcpy |   31 | 200001 |        0.000 |       3.180 |      0.000 |       409604096 |       409600000 |
+|    1 | cudaDeviceSynchronize |  165 | 100000 |        0.000 |       0.000 |      0.904 |               0 |               0 |
+|    2 |               add_one |  211 | 100000 |        0.516 |       0.000 |      0.000 |               0 |               0 |
+|    3 |            cudaMalloc |   20 |      1 |        0.000 |       0.000 |      0.028 |               0 |               0 |
+|    4 |              cudaFree |   22 |      1 |        0.000 |       0.000 |      0.000 |               0 |               0 |
++------+-----------------------+------+--------+--------------+-------------+------------+-----------------+-----------------+
+```
+In the first column, there is the ID of the stack in which the corresponding CUDA call occurs. The runtime of the function is associated to either "Compute", "Memcpy" or "Other". For Memcpy events, the amount of data transferred is displayed, separated into data copied to and from the device.
 # OpenACC
 [OpenACC](https://www.openacc.org/sites/default/files/inline-images/Specification/OpenACC.3.0.pdf)

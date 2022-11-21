@@ -40,5 +40,32 @@ Total CUDA time:          4.63 s
    Memcpy:                3.18 s
    Other:                 0.93 s
 ```
+Here, you see the three components in which the GPU times are split up: Compute, Memcpy and Other. "Compute" contains the runtime spent in blocking computation kernels. "Memcpy" comprises data movements to and from the device. All other events are contained in "Other", especially wait times. In this case, the computation time of asynchronous kernels are actually included here. For more information on CUpti callback IDs, see here.
+
+Next in the profile list, there is the usual Vftrace profile:
+```
+Runtime profile
++--------+-----------+-----------+-----------+-----------------------------------------------------------------+-----------------------------------------------------------------+------+
+| Calls  | t_excl[s] | t_excl[%] | t_incl[s] |                            Function                             |                             Caller                              | STID |
++--------+-----------+-----------+-----------+-----------------------------------------------------------------+-----------------------------------------------------------------+------+
+|      1 |     3.717 |      38.5 |     9.643 |                                                            main |                                                            init |    5 |
+| 200001 |     3.179 |      33.0 |     3.179 |                                                      cudaMemcpy |                                                            main |    0 |
+| 100000 |     1.224 |      12.7 |     1.739 | _Z16cudaLaunchKernelIcE9cudaErrorPKT_4dim3S4_PPvmP11CUstream_st |                              _Z27__device_stub__Z7add_onePiiPii |   10 |
+| 100000 |     0.904 |       9.4 |     0.904 |                                           cudaDeviceSynchronize |                                                            main |    1 |
+| 100000 |     0.515 |       5.3 |     0.515 |                                                   _Z7add_onePii | _Z16cudaLaunchKernelIcE9cudaErrorPKT_4dim3S4_PPvmP11CUstream_st |    9 |
+|      1 |     0.028 |       0.3 |     0.028 |                                                      cudaMalloc |                                                            main |    2 |
+| 200000 |     0.028 |       0.3 |     0.028 |                                                  _ZN4dim3C1Ejjj |                                                            main |    8 |
+| 100000 |     0.025 |       0.3 |     1.764 |                              _Z27__device_stub__Z7add_onePiiPii |                                                   _Z7add_onePii |    6 |
+| 100000 |     0.022 |       0.2 |     1.786 |                                                   _Z7add_onePii |                                                            main |    4 |
+|      1 |     0.000 |       0.0 |     0.000 |                                                        cudaFree |                                                            main |   12 |
+|      1 |     0.000 |       0.0 |     0.000 |                                _ZL26__cudaUnregisterBinaryUtilv |                                                            init |    3 |
+|      1 |     0.000 |       0.0 |     0.000 |                                   _ZL22____nv_dummy_param_refPv |                                _ZL26__cudaUnregisterBinaryUtilv |   11 |
+|      0 |     0.000 |       0.0 |     0.000 |                                                            init |                                                            ---- |    7 |
++--------+-----------+-----------+-----------+-----------------------------------------------------------------+-----------------------------------------------------------------+------+
+```
+There are two things to notice. First, there exist many symbols which are not present in the source code. This is because a `.cu` file is first translated into intermediate C++ code by the CUDA compiler. It is this intermediate code which Vftrace sees, which contains these additional symbols. Second, since the intermediate code is C++, all the symbols have mangled names, even if your original code is pure C. You can use the `demangle_cpp` option to transform these symbols into better readable ones.
+
+Finally, we give a summary of all CUDA calls encountered during the application's run, i.e. all the functions which evoked a CUpti callback:
+```
 # OpenACC
 [OpenACC](https://www.openacc.org/sites/default/files/inline-images/Specification/OpenACC.3.0.pdf)

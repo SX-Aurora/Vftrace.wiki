@@ -82,4 +82,4 @@ Visible GPUs: all
 ```
 In the first column, there is the ID of the stack in which the corresponding CUDA call occurs. The runtime of the function is associated to either "Compute", "Memcpy" or "Other". For Memcpy events, the amount of data transferred is displayed, separated into data copied to and from the device.
 # OpenACC
-[OpenACC](https://www.openacc.org/sites/default/files/inline-images/Specification/OpenACC.3.0.pdf)
+Profiling of OpenACC application based on OpenACC's internal [profiling layer](https://www.openacc.org/sites/default/files/inline-images/Specification/OpenACC.3.0.pdf) is currently in development.

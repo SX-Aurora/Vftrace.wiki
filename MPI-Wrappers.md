@@ -1,116 +1,181 @@
-# Functionality
+# MPI-Profiling Interface
 
-Vftrace has wrappers to MPI function calls. These wrappers are instrumented and call a `vftr_MPI` version of the function. The wrappers for C and Fortran both call the same `vftr_MPI` routine to reduce code duplication and enable easier maintenance.
+The MPI-standard defines a profiling interface intended to intercept calls to
+MPI-functions and inject custom code
+(see [MPI-4.0 Section 15.2](https://www.mpi-forum.org/docs/mpi-4.0/mpi40-report.pdf)).
+Every MPI-function comes in two versions.
+A `MPI_` prefixed version and a `PMPI_` prefixed version with identical functionality. 
 ```C
-int MPI_Send(const void *buf, int count, MPI_Datatype datatype,
-             int dest, int tag, MPI_Comm comm) {
-   return vftr_MPI_Send(buf, count, datatype, dest, tag, comm);
+#include <mpi.h>
+int main(int argc, char **argv) {
+   MPI_Init(&argc, &argv);
+   int rank;
+   MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+   MPI_Barrier(MPI_COMM_WORLD);
+   MPI_Finalize();
 }
 ```
-In these `vftr_MPI`-functions the communication is executed by calling the corresponding PMPI function:
-
 ```C
-int vftr_MPI_Send(const void *buf, int count, MPI_Datatype datatype,
-                  int dest, int tag, MPI_Comm comm) {
+#include <mpi.h>
+int main(int argc, char **argv) {
+   PMPI_Init(&argc, &argv);
+   int rank;
+   PMPI_Comm_rank(MPI_COMM_WORLD, &rank);
+   PMPI_Barrier(MPI_COMM_WORLD);
+   PMPI_Finalize();
+}
+```
+Note that in order to compile codes with `PMPI_` symbols NEC-MPI requires the `-mpiprof` flag.
+OpenMPI works without adjusting compile flags.
+This redundancy of functionality allows to overwrite one of the functions without loosing the functionality.
+The following example overwrites the `MPI_Barrier` function to print out information about the barrier and uses the PMPI_Barrier to retain the barrier-functionality:
+```C
+#include <stdio.h>
+#include <mpi.h>
+int MPI_Barrier(MPI_Comm comm) {
+   int rank;
+   PMPI_Comm_rank(comm, &rank);
+   printf("Rank %d hits Barrier\n", rank);
+   PMPI_Barrier(comm);
+}
+int main(int argc, char **argv) {
+   MPI_Init(&argc, &argv);
+   int rank;
+   MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+   MPI_Barrier(MPI_COMM_WORLD);
+   MPI_Finalize();
+}
+```
+```bash
+$ mpicc -o test.x test.c
+$ mpirun -np 3 ./test.x
+Rank 0 hits Barrier
+Rank 1 hits Barrier
+Rank 2 hits Barrier
+```
 
-   // disable profiling based on the Pcontrol level
-   if (vftrace_Pcontrol_level == 0) {
-      return PMPI_Send(buf, count, datatype, dest, tag, comm);
+# MPI-Profiling in Vftrace.
+Vftrace overwrites every MPI-communication routine for C, Fortran, and Fortran08 (MPI-3.1) in order to collect information about send/received messages.
+## MPI-Wrappers
+The wrappers check if mpi-logging is active (see [[Runtime Control#Config File]]).
+If it is inactive the MPI-Communication is executed utilizing the `PMPI_` functionality.
+If it is active a translation routine `vftr_MPI_<function>_<language>2vftr` is called that converts the arguments.
+```C
+int MPI_Bcast(void *buffer, int count, MPI_Datatype datatype, int root, MPI_Comm comm) {
+...
+   if (vftr_no_mpi_logging()) {
+      return PMPI_Bcast(buffer, count, datatype, root, comm);
    } else {
-      long long tstart = vftr_get_runtime_usec();
-      int retVal = PMPI_Send(buf, count, datatype, dest, tag, comm);
-      long long tend = vftr_get_runtime_usec();
-
-      vftr_store_sync_message_info(send, count, datatype, dest, tag, comm, tstart, tend);
-
-      return retVal;
+      return vftr_MPI_Bcast_c2vftr(buffer, count, datatype, root, comm);
    }
 }
 ```
-The `PMPI_` symbols do the same as their `MPI_` counterpart. This way, the MPI functions as used by the application are instrumented. The functionality inside the wrapper enables in-depth MPI sampling. The vftrace MPI-wrapper record which ranks are communicating (who sends, who receives), the message size, message type, and communication time. Non blocking communication is sampled by registering the non blocking call's request and checking for completion from time to time in the background. Persistent requests are registered and handled like normal non blocking calls upon calling `MPI_Start` or `MPI_Startall`. For collective communications inter- and intra-communicators are distinguished and handled to reflect their unique communication patterns. Special buffers like `MPI_IN_PLACE` are taken care of and handled accordingly.
+```fortran
+SUBROUTINE MPI_BCAST(BUFFER, COUNT, DATATYPE, ROOT, COMM, ERROR)
+...
+   IF (vftr_no_mpi_logging_F()) THEN
+      CALL PMPI_BCAST(BUFFER, COUNT, DATATYPE, ROOT, COMM, ERROR)
+   ELSE
+      CALL vftr_MPI_Bcast_f2vftr(BUFFER, COUNT, DATATYPE, ROOT, COMM, ERROR)
+   END IF
+END SUBROUTINE MPI_BCAST
+```
+```fortran
+SUBROUTINE MPI_Bcast_f08(buffer, count, datatype, root, comm, error)
+...
+   IF (vftr_no_mpi_logging_f08()) THEN
+      CALL PMPI_Bcast(buffer, count, datatype, root, comm, tmperror)
+   ELSE
+      CALL vftr_MPI_Bcast_f082vftr(buffer, count, datatype%MPI_VAL, root, comm%MPI_VAL, tmperror)
+   END IF
+   IF (PRESENT(error)) error = tmperror
+END SUBROUTINE MPI_Bcast_f08
+```
+## Translation Layer
+The translation routines (`vftr_MPI_<function>_<language>2vftr`) are called by the wrappers
+in order to translate the arguments of the wrapper from C, Fortran, and Fortran08, to a common format and back.
+This way the profiling logic needs to be implemented once only, resulting in less error prone code and more maintainability.
+The translation layer also checks some arguments like (inter/intra-communicators, Inplace-Buffers, ...)
+and calls the corresponding profiling routines, which reduces complexity of each individual profiling routine.
+### C-2-vftr
+For C the translation routine hands the incoming arguments over unchanged, as they are already in the correct format.
+```C
+int vftr_MPI_Bcast_c2vftr(void *buffer, int count, MPI_Datatype datatype, int root, MPI_Comm comm) {
+   // determine if inter or intra communicator
+   int isintercom;
+   PMPI_Comm_test_inter(comm, &isintercom);
+   if (isintercom) {
+      return vftr_MPI_Bcast_intercom(buffer, count, datatype, root, comm);
+   } else {
+      return vftr_MPI_Bcast(buffer, count, datatype, root, comm);
+   }   
+}
+```
+### Fotran-2-vftr
+The fortran wrappers need translation of the arguments to a C-like format.
+On the fortran side a Fortran-C interface needs to be defined in order to implement the translation routine itself in C.
+```fortran
+SUBROUTINE vftr_MPI_Bcast_f2vftr(BUFFER, COUNT, F_DATATYPE, ROOT, F_COMM, F_ERROR) &
+         BIND(C, name="vftr_MPI_Bcast_f2vftr")
+         IMPLICIT NONE
+         INTEGER BUFFER
+         INTEGER COUNT
+         INTEGER F_DATATYPE
+         INTEGER ROOT
+         INTEGER F_COMM
+         INTEGER F_ERROR
+      END SUBROUTINE vftr_MPI_Bcast_f2vftr
+```
+```C
+void vftr_MPI_Bcast_f2vftr(void *buffer, MPI_Fint *count, MPI_Fint *f_datatype, MPI_Fint *root, MPI_Fint *f_comm, MPI_Fint *f_error) {
+   MPI_Datatype c_datatype = PMPI_Type_f2c(*f_datatype);
+   MPI_Comm c_comm = PMPI_Comm_f2c(*f_comm);
+   int c_error;
+   int isintercom;
+   PMPI_Comm_test_inter(c_comm, &isintercom);
+   if (isintercom) {
+      c_error = vftr_MPI_Bcast_intercom(buffer, (int)(*count), c_datatype, (int)(*root), c_comm);
+   } else {
+      c_error = vftr_MPI_Bcast(buffer, (int)(*count), c_datatype, (int)(*root), c_comm);
+   }   
+   *f_error = (MPI_Fint) (c_error);
+}
+```
+The translation routines and interfaces look almost identical to the ones for fortran.
 
-# Supported Functions
+## Profiling Routines
+The profiling routines for blocking (e.g. bcast) and non-blocking (e.g. ibcast) are fundamentally different.
 
-| Function                  | Type            | Blocking?    | vftr-handling | C-wrapper | C-Regtest | vftr-c2F | F-wrapper | F-Regtest | F08 wrapper | F08-Regtest |
-|---------------------------|-----------------|--------------|---------------|-----------|-----------|----------|-----------|-----------|-------------|-------------|
-|                           |                 |              | 94,94%        | 94,94%    | 94,94%    | 94,94%   | 94,94%    | 94,94%    | 35,44%      | 30,38%      |
-| MPI_Send                  | P2P             | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | No          |
-| MPI_Bsend                 | P2P             | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | No          |
-| MPI_Ssend                 | P2P             | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | No          |
-| MPI_Rsend                 | P2P             | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | No          |
-| MPI_Recv                  | P2P             | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Mrecv                 | P2P             | Blocking     | No            | No        | No        | No       | No        | No        | No          | No          |
-| MPI_Isend                 | P2P             | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Ibsend                | P2P             | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Issend                | P2P             | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Irsend                | P2P             | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Irecv                 | P2P             | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Imrecv                | P2P             | Non-Blocking | No            | No        | No        | No       | No        | No        | No          | No          |
-| MPI_Sendrecv              | P2P             | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Sendrecv_replace      | P2P             | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Probe                 | Probing         | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Iprobe                | Probing         | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Mprobe                | Probing         | Blocking     | No            | No        | No        | No       | No        | No        | No          | No          |
-| MPI_Improbe               | Probing         | Non-Blocking | No            | No        | No        | No       | No        | No        | No          | No          |
-| MPI_Send_init             | Persistent      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Bsend_init            | Persistent      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Ssend_init            | Persistent      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Rsend_init            | Persistent      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Recv_init             | Persistent      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Start                 | Persistent      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Startall              | Persistent      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Test                  | Test/Wait       | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Testany               | Test/Wait       | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Testsome              | Test/Wait       | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Testall               | Test/Wait       | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Wait                  | Test/Wait       | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Waitany               | Test/Wait       | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Waitsome              | Test/Wait       | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Waitall               | Test/Wait       | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Request_free          | Test/Wait       | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Barrier               | Collective      | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Bcast                 | Collective      | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Ibcast                | Collective      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Gather                | Collective      | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Igather               | Collective      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Gatherv               | Collective      | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Igatherv              | Collective      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Scatter               | Collective      | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Iscatter              | Collective      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Scatterv              | Collective      | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Iscatterv             | Collective      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Allgather             | Collective      | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Iallgather            | Collective      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Allgatherv            | Collective      | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Iallgatherv           | Collective      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Alltoall              | Collective      | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Ialltoall             | Collective      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Alltoallv             | Collective      | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Ialltoallv            | Collective      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Alltoallw             | Collective      | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Ialltoallw            | Collective      | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Allreduce             | GlobalReduction | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Iallreduce            | GlobalReduction | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Reduce                | GlobalReduction | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Ireduce               | GlobalReduction | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Reduce_scatter_block  | GlobalReduction | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Ireduce_scatter_block | GlobalReduction | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Reduce_scatter        | GlobalReduction | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Ireduce_scatter       | GlobalReduction | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Scan                  | GlobalReduction | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Iscan                 | GlobalReduction | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Exscan                | GlobalReduction | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Iexscan               | GlobalReduction | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Put                   | Onesided        | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Rput                  | Onesided        | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Get                   | Onesided        | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Rget                  | Onesided        | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Accumulate            | Onesided        | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Raccumulate           | Onesided        | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Get_accumulate        | Onesided        | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Rget_accumulate       | Onesided        | Non-Blocking | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | No          | No          |
-| MPI_Fetch_and_op          | Onesided        | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Compare_and_swap      | Onesided        | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Init                  | Environment     | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Finalize              | Environment     | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | Yes         |
-| MPI_Pcontrol              | Environment     | Blocking     | Yes           | Yes       | Yes       | Yes      | Yes       | Yes       | Yes         | No          |
+### Blocking Communication
+The first action in the profiling routines is to execute the communication via the `PMPI_` functionality, while measuring the time of the communication in order to compute bandwidths.
+```C
+int vftr_MPI_Bcast(void *buffer, int count, MPI_Datatype datatype, int root, MPI_Comm comm) {
+   long long tstart = vftr_get_runtime_nsec();
+   int retVal = PMPI_Bcast(buffer, count, datatype, root, comm);
+   long long tend = vftr_get_runtime_nsec();
+...
+```
+All communications are broken up into pairwise messages in order to gather rank-to-rank information.
+The precise pattern of pair messages depends on the selected communication routine.
+The pairwise message information is stored in the profile and written to the vfd-files by `vftr_stroe_sync_message_info`.
+```C
+   if (rank == root) {
+      int size;
+      PMPI_Comm_size(comm, &size);
+      for (int i=0; i<size; i++) {
+         vftr_store_sync_message_info(send, count, datatype, i, -1, 
+                                      comm, tstart, tend);
+      }   
+   } else {
+      vftr_store_sync_message_info(recv, count, datatype, root, -1, 
+                                   comm, tstart, tend);
+   }
+```
+Last the overhead of the profiling is added to the profiling information.
+The overhead of the wrappers and translation layers is ignored.
+Measuring and storing it would introduce a comparatively large overhead.
+```C
+   
+   long long t2end = vftr_get_runtime_nsec();
+   vftr_accumulate_mpiprofiling_overhead(&(my_profile->mpiprof), t2end-t2start);
+```

@@ -258,7 +258,7 @@ Last the overhead is accumulated again
 ```
 The activation of a persistent request is done by first locating it in the open-request-list
 and setting its state to active and storing the timestamp.
-```
+```C
 void vftr_activate_pers_request(MPI_Request request, long long tstart) {
    // search for request in open request list
    vftr_request_t *matching_request = vftr_search_request(request);

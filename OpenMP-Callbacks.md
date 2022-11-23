@@ -82,6 +82,7 @@ Callback parallel end   called by thread 0 on level 0
 For a complete list of available callback functions and their arguments the OpenMP-standard should be consulted.
 
 # OpenMP in Vftrace
+## Properly Linking OMPT
 If the `ompt_start_tool` is supplied in a library like Vftrace the linker will not include it in the final binary,
 because it is never called, thus deemed unnecessary.
 To trick the linker into including it anyways `ompt_start_tool` is called in the initialization phase of Vftrace,
@@ -105,8 +106,35 @@ ompt_start_tool_result_t *ompt_start_tool(unsigned int omp_version, const char *
 ...
 }
 ```
-
-
-
+Because there is no fully functional callback system for OMP available in any compiler
+it is not clear which callbacks could best be used for omp tracing.
+The only callback that is implemented in Vftrace and (almost) works ist the `parallel_begin/end` callback.
+Those callbacks start/end a region, that shows up in the profile table.
+```C
+static void vftr_ompt_callback_parallel_begin(ompt_data_t *encountering_task_data, const ompt_frame_t *encountering_task_frame, ompt_data_t *parallel_data, unsigned int requested_parallelism, int flags, const void *codeptr_ra) {
+   vftr_omp_region_begin("omp_parallel_region", codeptr_ra);
+}
+```
+```C
+static void vftr_ompt_callback_parallel_end(ompt_data_t *parallel_data, ompt_data_t *encountering_task_data, int flags, const void *codeptr_ra) {
+   vftr_omp_region_end();
+}
+```
+The `implicit_task` callback is probably a good choice to collect more detailed information
+about the individual thread loads, but they are broken.
 
 # Known Bugs in OpenMP
+Currently llvm, and intel are the only compilers, which support OMP-5.x and a callback interface.
+Here is a collection of interesting issues, rendering the callback layer useless for now,
+and prohibiting vftrace from tracing omp properly:
+* Threads do leave the `sync_region` when the parallel region ends,
+but when the next region begins: 
+([Intel Forum](https://community.intel.com/t5/Intel-C-Compiler/OpenMP-callbacks-show-weird-timings/m-p/1361556/emcs_t/S2h8ZW1haWx8dG9waWNfc3Vic2NyaXB0aW9ufEtaUzRIOEZIRDZFMkVDfDEzNjE1NTZ8U1VCU0NSSVBUSU9OU3xoSw))
+* `Implicit_task` callback functions segfault if the `threadlevel` is requested via `omp_get_level()`:
+([Github](https://github.com/llvm/llvm-project/issues/55073)[ issue](https://github.com/llvm/llvm-project/issues/55073))
+* The `scope_end` callbacks are not issues at the correct point in time,
+thus violating the standard: 
+([Github](https://github.com/llvm/llvm-project/issues/55102)[ issue](https://github.com/llvm/llvm-project/issues/55102))
+* Under specific circumstances the thread closing a parallel region
+is not the one requested by the standard:
+ ([Github](https://github.com/llvm/llvm-project/issues/58311)[ issue](https://github.com/llvm/llvm-project/issues/58311))

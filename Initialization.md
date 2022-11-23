@@ -32,7 +32,9 @@ If new options are introduced they must be implementend thoroughly in the follow
 * `share_src/man/man1/vftrace.1`: The option must be documented and explained in the man-page.
 
 # Read Symboltable
-TODO:
+The symbol table matches addresses with function names in order to build human readable stack trees.
+The symbols are extracted from the [ELF header](https://en.wikipedia.org/wiki/Executable_and_Linkable_Format) of the profiled application.
+This is a very delicate process and should not be tempered with, without a good reason.
 
 # Setup Sampling Files
 If sampling was activated (see [[Runtime Control#Config File]]) the `vftr_new_sampling` function will create a file with filename `<basename>_<pid>.tmpvfd`.

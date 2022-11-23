@@ -46,7 +46,7 @@ The most important options are:
 * `--enable-fortran`: Build Fortran interfaces for user functions, and Fortran MPI-wrappers, if MPI is enabled.
 * `--enable-fortran08`: Build Fortran08 MPI-wrappers, if MPI is enabled.
 * `--enable-mpi`: Build MPI-Wrappers and Vftrace code sections to profile MPI-parallel codes. If fortran and fortran08 are enabled the corresponding MPI-wrappers will be build as well.
-* `--enable-omp`: Builds Vftrace code sections to profile OpenMP parallelized codes. (This is currently disabled. Although compilers that support the required OMP-5.x callback system, to our knowledge all of them are broken and not able to properly profile applications.)
+* `--enable-openmp`: Builds Vftrace code sections to profile OpenMP parallelized codes. (This is currently disabled. Although compilers that support the required OMP-5.x callback system, to our knowledge all of them are broken and not able to properly profile applications.)
 * `--enable-dynlib-tracing`: Enable tracing of library functions loaded with `dlopen`. This option conflicts with `--with-cupti`.
 * `--enable-self-profiling`: Enable self-profiling of Vftrace. Only for Vftrace-developers.
 * `--with-cupti=<cupti-path>`: Enable CUDA or OpenCL profiling.

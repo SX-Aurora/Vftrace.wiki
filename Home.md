@@ -7,9 +7,13 @@ Welcome to the Vftrace wiki!
 * [[GPU Profiling]]
 * [[User Functions]]
 * [[Tools]]
-* [[Treating large overhead]]
 
 # Inner Workings
-* [[Function hooks]]
-* [[Call tree represenation]]
+* [[Initialization]]
+* [[Finalization]]
+* [[Function Hooks]]
 * [[MPI Wrappers]]
+* [[OpenMP Callbacks]]
+* [[Call Tree Representation]]
+* [[Threadsafe Stack Tracking]]
+

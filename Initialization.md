@@ -32,7 +32,44 @@ If new options are introduced they must be implementend thoroughly in the follow
 * `share_src/man/man1/vftrace.1`: The option must be documented and explained in the man-page.
 
 # Read Symboltable
+TODO:
+
 # Setup Sampling Files
-# MPI-Init
+If sampling was activated (see [[Runtime Control#Config File]]) the `vftr_new_sampling` function will create a file with filename `<basename>_<pid>.tmpvfd`.
+The final will be renamed `<basename>_<rank>.vfd` in the finalization step,
+because a possible rank is no known until `MPI_Init`, or `MPI_Init_thread` was called.
+This would eliminate sampling of functions executed before MPI-initialization.
+
+# Symbol Linking Tricks
+Some features, which rely on callback functionalities (e.g. OMP, CUpti) are never called within Vftrace, but handled by runtime libraries.
+Therefore the linker deems those functions not important and ignores them during linking the binary.
+In order to include the function into the binary they are called once during the initialization with dummy arguments that do nothing.
+```C
+      // trick the linker into including extra symbols
+#ifdef _OMP
+      // omp callback symbols
+      (void) ompt_start_tool(0, NULL);
+#endif
+#ifdef _CUPTI
+      (void)vftr_init_cupti(vftr_cupti_event_callback);
+#endif
+```
+
 # Preparing Finalization
-`atexit(vftr_finalize);`
+Vftrace needs to update its data structures, write logfiles, finish and rename vfdfiles, at the end of the profiled program (see [[Finalization]]).
+In order to execute `vftr_finalize` right before the program terminates,
+the function is registered by the `atexit` system routine
+```C
+atexit(vftr_finalize);
+```
+# Executing Entry Hook
+The last action in the initialization is to run the appropriate input hook (see [[Function Hooks#Function Hooks in Vftrace]]).
+
+# MPI_Init/MPI_Init_thread
+`MPI_Init` or `MPI_Init_thread` are the last instances where initialization is happening.
+Before one of these two functions is run, the processes rank and the number of ranks is unknown.
+These functions determine both quantities and fill in the last spots of missing information.
+```C
+      PMPI_Comm_size(MPI_COMM_WORLD, &vftrace.process.nprocesses);
+      PMPI_Comm_rank(MPI_COMM_WORLD, &vftrace.process.processID);
+```

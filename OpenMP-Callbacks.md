@@ -96,6 +96,7 @@ void vftr_initialize(void *func, void *call_site) {
 #endif
 ...
 }
+```
 ```C
 ompt_start_tool_result_t *ompt_start_tool(unsigned int omp_version, const char *runtime_version) {
    // return from dummy calls that are only done to trick the linker

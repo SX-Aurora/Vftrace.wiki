@@ -36,11 +36,13 @@ The symbol table matches addresses with function names in order to build human r
 The symbols are extracted from the [ELF header](https://en.wikipedia.org/wiki/Executable_and_Linkable_Format) of the profiled application.
 This is a very delicate process and should not be tempered with, without a good reason.
 
-# Setup Sampling Files
+# Sampling Files
 If sampling was activated (see [[Runtime Control#Config File]]) the `vftr_new_sampling` function will create a file with filename `<basename>_<pid>.tmpvfd`.
 The final will be renamed `<basename>_<rank>.vfd` in the finalization step,
 because a possible rank is no known until `MPI_Init`, or `MPI_Init_thread` was called.
 This would eliminate sampling of functions executed before MPI-initialization.
+The function `vftr_write_incomplete_vfd_header` writes the first section of the vfd-files.
+It contains mostly zeroes and its purpose it mainly to reserve space for when the header information is actually known.
 
 # Symbol Linking Tricks
 Some features, which rely on callback functionalities (e.g. OMP, CUpti) are never called within Vftrace, but handled by runtime libraries.

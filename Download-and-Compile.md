@@ -81,7 +81,7 @@ The install directory contains four subfolders:
     * `libvftrace.a`: Static Vftrace library.
     * `livftrace.so`: Dynamic Vftrace library.
     * `libvftrace.la`: Libtool library file for libvftrace.
-* `share/man/man1/: Contains the manpages.
+* `share/man/man1/`: Contains the manpages.
     * `vftrace_generate_default_config.1`: Explains the usage of vftrace_generate_default_config.
     * `vftrace_check_config.1`: Explains the usage of vftrace_check_config.
     * `vftrace.1`: Explains the usage and control of libvftrace.

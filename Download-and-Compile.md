@@ -74,10 +74,10 @@ The install directory contains four subfolders:
     * `vftrace_vfd_dump`: Converts binary vfd-files from sampling into a human-readable timeline of events.
     * `vftrace_check_config`: Checks a config file for compatibility with vftrace and errors.
     * `vftrace_generate_default_config`: Gives a complete config file with default options.
-* `include: Include files for user functions.
+* `include`: Include files for user functions.
     * `vftrace.h`: C/C++-header.
     * `vftrace.mod`: Fortran module file.
-* lib:
+* `lib`:
     * `libvftrace.a`: Static Vftrace library.
     * `livftrace.so`: Dynamic Vftrace library.
     * `libvftrace.la`: Libtool library file for libvftrace.

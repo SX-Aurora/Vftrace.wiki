@@ -69,19 +69,19 @@ Note that some (MPI-)tests might fail, not necessarily because of Vftrace not be
 Vftrace can be installed to the provided `--prefix` path with:
 `make install`
 The install directory contains four subfolders:
-* bin: Contains programs and tools for Vftrace.
-    * vftrace_diff_profiles: 
-    * vftrace_vfd_dump: Converts binary vfd-files from sampling into a human-readable timeline of events.
-    * vftrace_check_config: Checks a config file for compatibility with vftrace and errors.
-    * vftrace_generate_default_config: Gives a complete config file with default options.
-* include: Include files for user functions.
-    * vftrace.h: C/C++-header.
-    * vftrace.mod: Fortran module file.
+* `bin`: Contains programs and tools for Vftrace.
+    * `vftrace_diff_profiles`: 
+    * `vftrace_vfd_dump`: Converts binary vfd-files from sampling into a human-readable timeline of events.
+    * `vftrace_check_config`: Checks a config file for compatibility with vftrace and errors.
+    * `vftrace_generate_default_config`: Gives a complete config file with default options.
+* `include: Include files for user functions.
+    * `vftrace.h`: C/C++-header.
+    * `vftrace.mod`: Fortran module file.
 * lib:
-    * libvftrace.a: Static Vftrace library.
-    * livftrace.so: Dynamic Vftrace library.
-    * libvftrace.la: Libtool library file for libvftrace.
-* share/man/man1/: Contains the manpages.
-    * vftrace_generate_default_config.1: Explains the usage of vftrace_generate_default_config.
-    * vftrace_check_config.1: Explains the usage of vftrace_check_config.
-    * vftrace.1: Explains the usage and control of libvftrace.
+    * `libvftrace.a`: Static Vftrace library.
+    * `livftrace.so`: Dynamic Vftrace library.
+    * `libvftrace.la`: Libtool library file for libvftrace.
+* `share/man/man1/: Contains the manpages.
+    * `vftrace_generate_default_config.1`: Explains the usage of vftrace_generate_default_config.
+    * `vftrace_check_config.1`: Explains the usage of vftrace_check_config.
+    * `vftrace.1`: Explains the usage and control of libvftrace.

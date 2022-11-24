@@ -66,7 +66,7 @@ The hooks themselves must not be instrumented in order to avoid infinite recursi
 The addresses passed to the function hooks as arguments can be translated using the [ELF header](https://en.wikipedia.org/wiki/Executable_and_Linkable_Format).
 
 # Function Hooks in Vftrace
-The function-hooks in Vftrace are very simple. All they do is call another function defined by a function pointer in the [[Vftrace State] struct.
+The function-hooks in Vftrace are very simple. All they do is call another function defined by a function pointer in the [[Vftrace State]] struct.
 ```C
 // cyghooks.c
 void __cyg_profile_func_enter(void *func, void *call_site) {

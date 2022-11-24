@@ -63,7 +63,7 @@ EXIT:  0x55fdde7b31cb, from 0x7f95ebaf50b3   # Return from main
 The call/exit of `printf` was not recorded, because it is part of the standard library
 and was never instrumented, thus no function hooks exist for this function.
 The hooks themselves must not be instrumented in order to avoid infinite recursions.
-The addresses passed to the function hooks as arguments can be translated using the [[ELF Header]].
+The addresses passed to the function hooks as arguments can be translated using the [ELF header](https://en.wikipedia.org/wiki/Executable_and_Linkable_Format).
 
 # Function Hooks in Vftrace
 The function-hooks in Vftrace are very simple. All they do is call another function defined by a function pointer in the [[Vftrace State] struct.

@@ -63,6 +63,7 @@ This system of growing an array is also used in the `callees` array in the `stac
 A stack has information about its `caller`, which is stored as the array index in the `stacks` array.
 The information is not stored as reference/pointer to the corresponding stack,
 because reallocating the stacks array would render any pointer invalid.
+This array index is also called the "localID".
 The other information a stack holds is about the callees, the functions which are called by this stack.
 Because the amount of callees is not known and can increase during execution of the application, the reallocation scheme is employed here, also.
 The `callees` list contains the array indices of the called stacks in the stacks array of the stacktree.

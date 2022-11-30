@@ -165,3 +165,17 @@ Caller  | -1     | 0      | 1      | 1      | 3      |
 Callees | 0      | 2,3    |        | 4      |        |
         +--------+--------+--------+--------+--------+
 ```
+
+This linear representation corresponds to the layout in memory.
+The treelike nature of the calltree looks like this:
+```
+"init"
+  |
+  +--"main"
+       |
+       +--"foo"
+       |
+       +--"bar"
+            |
+            +--"foo"
+```

@@ -61,7 +61,7 @@ One challenge that arises is that the stacktree and thus stackIDs can differ bet
 Simply sending the profiling information with the stackID to a master rank does not work, if the master rank has different IDs.
 Therefore the first step is to make sure that all ranks agree on which stack should get which ID. 
 
-# Stack Hashing
+## Stack Hashing
 In Vftrace the first step is to compute a hash for every stack, which are easier to handle, sort, and compare than strings of different length.
 The function `vftr_compute_stack_hashes` goes through all stacks constructs their stack string
 (e.g. `"foo<bar<main<init"`) and computes its 64bit-hash (e.g. `7039dea2f67cce8e`)
@@ -77,9 +77,32 @@ In order to remove them  such that every entry is unique, the list is sorted fir
 which makes it easy to remove multiple entries.
 The sorted and cleaned list is then distributed to all ranks.
 Now each stack has a shared ID given by its stack-string-has position in the sorted hash-list.
+This shared id is called the global ID.
 
-# Collate stacks
+## Collate stacks
+Each rank goes through its entire stack and assigns the global ID to its stacks based on the position in the sorted hashlist.
+Simultaniously two conversion tables are created which convert between local and global stack an vice versa.
+The master rank (0) creates a collated stacktree.
+It transfers all stack and profile information of its locally known stacks into it.
+Thereby, creating a list of global stack IDs, which it does not have access to.
+The list of missing global stack IDs is subsequently send to each rank,
+which compile the available stack information (name, and global callerID) and send it to the master rank.
+The master in turn will update the list of missing stacks and repeats the process with the next rank until all stacks are collated on the master rank.
 
+## Collate Profiles
+For each profile type a `vftr_collate_<type>profiles` routine exists.
+These routines compile their local profiling information in a custom mpi-type and send it to the master rank, which sums the profile based on the global ID.
+Now the master rank has acquired all stack and profile information needed.
 
 # Logfiles
+Vftrace writes two types of logfiles:
+1. Summary-logfile, which contains information that was collected from all ranks on the master.
+2. Rank-logfiles, which contain only rank specific profiling information.
+Which information is written to the is controlled by the supplied config file (see [[Runtime Control#Config File]]).
+An explanation of the individual parts of a logfile is given in [[Application Profiling#The Logfile]].
+
 # Sampling Files
+In the sampling file finalization the stacktree, and the threadtree are written to the vfd-file.
+Then the header, which contained mostly zeroes so far, is filled in with the information gathered during the application profiling (see [[VFD File Format]]).
+After closing the file access it is renamed to `<basename>_<rank>.vfd`.
+It was named `<basename>_<pid>.tmpvfd`, because for parallel applications the `rank` is not known until `MPI_Init` or `MPI_Init_thread` was issued, so the final filename was not known either.

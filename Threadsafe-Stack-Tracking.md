@@ -76,6 +76,7 @@ Similarly to the [[Call Tree Representation]] the threadtree is represented
 in a resizable array where every thread has an ID which is identical to its position in the array.
 Thus the `parent_thread`, and a list of `subthreads` can be represented by integer indices.
 Keeping track of the "current stack" is done for each thread in the stacklist.
+```
 typedef struct {
    int stackID;
    int recursion_depth;

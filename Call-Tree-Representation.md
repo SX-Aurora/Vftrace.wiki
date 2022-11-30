@@ -73,3 +73,95 @@ If function entry hook ([[Function Hooks]]) is called, or a region is started ([
 (see [[Threadsafe Stack Tracking]] for more information on "current stack").
 If it is a new callee it is appended to the `stacks` list and inserted into the `callees` list of the caller.
 By keeping track of the "current" stack the complete call structure of the application is represented in the vftrace-stacktree, making it possible to make context distinguishing profiles.
+
+With the code given above the process of constructing the stack tree will approximately go like this:
+1. Init Vftrace:
+```
+Current Stack ID: 0
+        +--------+
+LocalID | 0      |
+Name    | "init" |
+Caller  | -1     |
+Callees |        |
+        +--------+
+```
+2. Enter `main`
+```
+Current Stack ID: 1
+        +--------+--------+
+LocalID | 0      | 1      |
+Name    | "init" | "main" |
+Caller  | -1     | 0      |
+Callees | 0      |        |
+        +--------+--------+
+```
+3. Enter `foo`
+```
+Current Stack ID: 2
+        +--------+--------+--------+
+LocalID | 0      | 1      | 2      |
+Name    | "init" | "main" | "foo"  |
+Caller  | -1     | 0      | 1      |
+Callees | 0      | 2      |        |
+        +--------+--------+--------+
+```
+4. Exit `foo`
+```
+Current Stack ID: 1
+        +--------+--------+--------+
+LocalID | 0      | 1      | 2      |
+Name    | "init" | "main" | "foo"  |
+Caller  | -1     | 0      | 1      |
+Callees | 0      | 2      |        |
+        +--------+--------+--------+
+```
+5. Enter `bar`
+```
+Current Stack ID: 3
+        +--------+--------+--------+--------+
+LocalID | 0      | 1      | 2      | 3      |
+Name    | "init" | "main" | "foo"  | "bar"  |
+Caller  | -1     | 0      | 1      | 1      |
+Callees | 0      | 2,3    |        |        |
+        +--------+--------+--------+--------+
+```
+6. Enter `foo`
+```
+Current Stack ID: 4
+        +--------+--------+--------+--------+--------+
+LocalID | 0      | 1      | 2      | 3      | 4      |
+Name    | "init" | "main" | "foo"  | "bar"  | "foo"  |
+Caller  | -1     | 0      | 1      | 1      | 3      |
+Callees | 0      | 2,3    |        | 4      |        |
+        +--------+--------+--------+--------+--------+
+```
+7. Exit `foo`
+```
+Current Stack ID: 3
+        +--------+--------+--------+--------+--------+
+LocalID | 0      | 1      | 2      | 3      | 4      |
+Name    | "init" | "main" | "foo"  | "bar"  | "foo"  |
+Caller  | -1     | 0      | 1      | 1      | 3      |
+Callees | 0      | 2,3    |        | 4      |        |
+        +--------+--------+--------+--------+--------+
+```
+8. Exit `bar`
+```
+Current Stack ID: 1
+        +--------+--------+--------+--------+--------+
+LocalID | 0      | 1      | 2      | 3      | 4      |
+Name    | "init" | "main" | "foo"  | "bar"  | "foo"  |
+Caller  | -1     | 0      | 1      | 1      | 3      |
+Callees | 0      | 2,3    |        | 4      |        |
+        +--------+--------+--------+--------+--------+
+```
+9. Exit `main`
+```
+Current Stack ID: 0
+        +--------+--------+--------+--------+--------+
+LocalID | 0      | 1      | 2      | 3      | 4      |
+Name    | "init" | "main" | "foo"  | "bar"  | "foo"  |
+Caller  | -1     | 0      | 1      | 1      | 3      |
+Callees | 0      | 2,3    |        | 4      |        |
+        +--------+--------+--------+--------+--------+
+```

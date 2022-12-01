@@ -45,7 +45,7 @@ The function `vftr_write_incomplete_vfd_header` writes the first section of the 
 It contains mostly zeroes and its purpose it mainly to reserve space for when the header information is actually known.
 
 # Symbol Linking Tricks
-Some features, which rely on callback functionalities (e.g. OMP, CUpti) are never called within Vftrace, but handled by runtime libraries.
+Some features, which rely on callback functionalities (e.g. OMP) are never called within Vftrace, but handled by runtime libraries.
 Therefore the linker deems those functions not important and ignores them during linking the binary.
 In order to include the function into the binary they are called once during the initialization with dummy arguments that do nothing.
 ```C
@@ -53,9 +53,6 @@ In order to include the function into the binary they are called once during the
 #ifdef _OMP
       // omp callback symbols
       (void) ompt_start_tool(0, NULL);
-#endif
-#ifdef _CUPTI
-      (void)vftr_init_cupti(vftr_cupti_event_callback);
 #endif
 ```
 

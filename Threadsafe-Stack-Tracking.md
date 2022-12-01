@@ -6,7 +6,7 @@ This is fine if the process is executed with one thread only.
 As soon as a process is executed with multiple threads a
 "current stack" does not make sense anymore.
 In the following code thread 0 calls `foo`, while thread 1 calls `bar`.
-```
+```C
 int foo() {return 1;}
 int bar() {return 1;}
 int main(int argc, char **argv) {
@@ -23,7 +23,7 @@ int main(int argc, char **argv) {
 ```
 This makes it necessary to keep track of a "current stack" for every thread.
 It gets even more complicated with leveled thread structures like in the following code:
-```
+```C
 int foo() {
    #pragma omp parallel num_threads(2)
    {
@@ -52,7 +52,7 @@ and the thread number of its parents, grandparents, ... with `omp_get_ancestor_t
 This allows for a thread to know where on the thread tree it is at any point in time.
 Therefore Vftrace can use the same information to construct its own thread tree,
 where each thread carries information about the "current stack".
-```
+```C
 typedef struct {
    int level;
    int thread_num;
@@ -65,7 +65,7 @@ typedef struct {
    int *subthreads;
 } thread_t;
 ```
-```
+```C
 typedef struct {
    int nthreads;
    int maxthreads;
@@ -76,13 +76,13 @@ Similarly to the [[Call Tree Representation]] the threadtree is represented
 in a resizable array where every thread has an ID which is identical to its position in the array.
 Thus the `parent_thread`, and a list of `subthreads` can be represented by integer indices.
 Keeping track of the "current stack" is done for each thread in the stacklist.
-```
+```C
 typedef struct {
    int stackID;
    int recursion_depth;
 } threadstack_t;
 ```
-```
+```C
 typedef struct {
    int nstacks;
    int maxstacks;

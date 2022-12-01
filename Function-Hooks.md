@@ -93,13 +93,13 @@ the function pointers are reassigned to the pre_hooks named
 `vftr_pre_hook_function_entry` and `vftr_pre_hook_function_exit`
 The entry-pre-hook checks if the entered function is `main`.
 If not it returns, thus skipping everything before `main`.
-If it is, the hook-function pointers are reassigned to the [[Profiling-Hooks].
+If it is, the hook-function pointers are reassigned to the [[Function Hooks#Profiling-Hooks]].
 The exit-pre-hook is empty, as no special operation is needed to skip c++-preludes on exiting a function.
 
 # Profiling-Hooks
 The profiling-hooks (`vftr_function_entry` and `vftr_function_exit`) execute the main function profiling activities in Vftrace.
 First the entry-hook will take a timestamp marking the entry time for the function.
-Next the current stack (see [[Stacks]]) for the current threadstack (see [[Threadstacks]]) are identified.
+Next the current stack (see [[Call Tree Representation]]) for the current threadstack (see [[Threadsafe Stack Tracking]]) are identified.
 `vftr_update_threadstack_function` pushes the called function onto the thread-local stack.
 `vftr_sample_function_entry` optionally samples the function entry event (see [[Application Profiling#Sampling]])
 Last but not least the call-profiling and vftrace-overhead information is collected before resuming the user-code execution.

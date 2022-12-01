@@ -85,7 +85,7 @@ Within `vftr_initialize` the function pointers are reassigned depending on the u
 If the settings turn off Vftrace ([[Runtime Control#Environment Variables]]),
 the function pointers are both set to two an empty function named `vftr_function_hook_off`.
 Reassigning the function pointers two the off_hooks is the most efficient way to deactivate vftrace.
-Otherwise it would require a check if vftrace is active of not each time a function is called or returned from.
+Otherwise it would require a check if vftrace is active or not each time a function is called or returned from.
 
 ## Pre-Hooks
 If the settings require not to include a c++-prelude ([[Runtime Control#Environment Variables]])

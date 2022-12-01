@@ -1,4 +1,4 @@
-The first time a the function entry hook `__cyg_profile_func_enter` is
+The first time the function entry hook `__cyg_profile_func_enter` is
 called vftrace is initialized by calling `vftr_initialize`.
 
 # Read Configuration

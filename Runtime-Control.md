@@ -148,7 +148,7 @@ The default config is:
         (positive value = more than average; negative value = less than average) from the average time 
         among all ranks in percent.
         The `on rank` shows the rank number on which this largest deviation occurred.
-        In the following example the routine `work2` might need optimization an better load balancing,
+        In the following example the routine `work2` might need optimization and better load balancing,
         as it has to much work, compared to the average rank in this routine.
         ```
         +-------+-----------+-----------+-----------+---------------+---------+--------------+--------+------+

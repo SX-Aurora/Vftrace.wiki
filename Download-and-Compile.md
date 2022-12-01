@@ -50,9 +50,10 @@ The most important options are:
 * `--enable-dynlib-tracing`: Enable tracing of library functions loaded with `dlopen`. This option conflicts with `--with-cupti`.
 * `--enable-self-profiling`: Enable self-profiling of Vftrace. Only for Vftrace-developers.
 * `--with-cupti=<cupti-path>`: Enable CUDA or OpenCL profiling.
+* `--with-liberty=<liberty-path>`: Enable demangling of c++ symbols to make them less cryptic and more human readable.
 * `CC`: C-compiler to be used. If `--enable-mpi` is given, CC needs to be given the MPI-Compiler (e.g. `mpicc`)
 * `FC`: Fortran-compiler to be used. If `--enable-mpi` is given, FC needs to be given the MPI-Compiler (e.g. `mpif90`)
-Note that if libiberty is found during the configuration, c++ symbol demangling is automatically compiled in and applications need to be linked with `-liberty`.
+
 ## Build Vftrace
 After a successful configure Vftrace can be compiled:
 ```bash

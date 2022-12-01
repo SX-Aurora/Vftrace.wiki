@@ -277,7 +277,7 @@ The default config is:
         is logged.
         The title of the communication profile table in the logfiles contains the included ranks.
         Valid values are "none", "all", "a-b", "a,b", or a mix of the latter two.
-        E.g. "0,3" will only log messages between ranks 0 and 3:
+        E.g. "0,3" will only log messages involving both ranks 0 and 3:
         ```
                 1.367125 call MPI_Bcast*<main<init
                 1.367127 send in stackID 5 from threadID 0

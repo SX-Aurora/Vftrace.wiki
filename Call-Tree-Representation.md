@@ -1,5 +1,5 @@
 Vftrace groups profiled function not by name, but by the context in which they were called.
-```
+```C
 int foo() {return 1;} 
 int bar() {return foo();} 
 int main(int argc, char** argv) {
@@ -39,7 +39,7 @@ Global call stacks:
 
 Each function and its context is represented by a struct.
 Information not related to the stack-structure is omitted.
-```
+```C
 typedef struct {
    int caller;
    int maxcallees;
@@ -48,7 +48,7 @@ typedef struct {
 } stack_t;
 ```
 The stacks are arranged in a stacktree:
-```
+```C
 typedef struct {
    int nstacks;
    int maxstacks;

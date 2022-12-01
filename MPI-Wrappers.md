@@ -54,7 +54,7 @@ Rank 1 hits Barrier
 Rank 2 hits Barrier
 ```
 
-# MPI-Profiling in Vftrace.
+# MPI-Profiling in Vftrace
 Vftrace overwrites every MPI-communication routine for C, Fortran, and Fortran08 (MPI-3.1) in order to collect information about send/received messages.
 ## MPI-Wrappers
 The wrappers check if mpi-logging is active (see [[Runtime Control#Config File]]).
@@ -116,15 +116,15 @@ The fortran wrappers need translation of the arguments to a C-like format.
 On the fortran side a Fortran-C interface needs to be defined in order to implement the translation routine itself in C.
 ```fortran
 SUBROUTINE vftr_MPI_Bcast_f2vftr(BUFFER, COUNT, F_DATATYPE, ROOT, F_COMM, F_ERROR) &
-         BIND(C, name="vftr_MPI_Bcast_f2vftr")
-         IMPLICIT NONE
-         INTEGER BUFFER
-         INTEGER COUNT
-         INTEGER F_DATATYPE
-         INTEGER ROOT
-         INTEGER F_COMM
-         INTEGER F_ERROR
-      END SUBROUTINE vftr_MPI_Bcast_f2vftr
+   BIND(C, name="vftr_MPI_Bcast_f2vftr")
+   IMPLICIT NONE
+   INTEGER BUFFER
+   INTEGER COUNT
+   INTEGER F_DATATYPE
+   INTEGER ROOT
+   INTEGER F_COMM
+   INTEGER F_ERROR
+END SUBROUTINE vftr_MPI_Bcast_f2vftr
 ```
 ```C
 void vftr_MPI_Bcast_f2vftr(void *buffer, MPI_Fint *count, MPI_Fint *f_datatype, MPI_Fint *root, MPI_Fint *f_comm, MPI_Fint *f_error) {

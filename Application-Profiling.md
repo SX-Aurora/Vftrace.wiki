@@ -1,4 +1,4 @@
-In order to profile an application it's functions needs to be instrumented and then linked against vftrace.
+In order to profile an application it's functions need to be instrumented and then linked against vftrace.
 # Linking Vftrace
 Vftrace requires instrumented functions in order to incercept and profile an application.
 Compilers typically provide the `-finstrument-functions` flag to do so.

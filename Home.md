@@ -4,6 +4,7 @@ Welcome to the Vftrace wiki!
 * [[Download and Compile]]
 * [[Application Profiling]]
 * [[Runtime Control]]
+* [[PAPI Interface]]
 * [[GPU Profiling]]
 * [[User Functions]]
 * [[Tools]]

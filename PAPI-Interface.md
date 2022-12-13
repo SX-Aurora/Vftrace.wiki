@@ -85,12 +85,12 @@ As a default, Vftrace prints a designated PAPI table, showing each stack entry a
 ```
 Runtime PAPI profile - Observables
 
-+----------+-----------------------------------------------------------+-------------+----------------+-----------------------+
-|  #Calls  |                           Func                            |   f [MHz]   | perf [MFlop/s] | perf_preset [MFlop/s] |
-+----------+-----------------------------------------------------------+-------------+----------------+-----------------------+
-|        6 |                                                function_1 | 2866.714646 |       2.662828 |              2.590860 |
-|        1 |                                                 mpi_bcast | 2798.994213 |       0.007382 |              0.005111 |
-|        1 |                                                function_2 | 2797.122556 |     963.943687 |            963.767157 |
++----------+------------+-------------+----------------+-----------------------+
+|  #Calls  |   Func     |   f [MHz]   | perf [MFlop/s] | perf_preset [MFlop/s] |
++----------+------------+-------------+----------------+-----------------------+
+|        6 | function_1 | 2866.714646 |       2.662828 |              2.590860 |
+|        1 |  mpi_bcast | 2798.994213 |       0.007382 |              0.005111 |
+|        1 | function_2 | 2797.122556 |     963.943687 |            963.767157 |
 [...]
 ```
 You can specify the column that you want to sort the table by using the `sort_by_column` option in the papi section of the config file.

@@ -18,4 +18,5 @@ Welcome to the Vftrace wiki!
 * [[Call Tree Representation]]
 * [[Threadsafe Stack Tracking]]
 * [[VFD File Format]]
+* [[Signal Handling]]
 

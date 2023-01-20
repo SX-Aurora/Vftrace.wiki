@@ -81,8 +81,18 @@ The default config is:
          "ascending": false
       }
    },
-   "hardware_scenarios": {
-      "active": false
+   "hwprof": {
+      "type": "dummy",
+      "disable": false,
+      "show_observables": true,
+      "show_counters": false,
+      "show_summary": false,
+      "sort_by_column": 0,
+      "default_scenario": "",
+      "counters": [
+      ],
+      "observables": [
+      ]
    }
 }
 ```
@@ -327,5 +337,5 @@ The default config is:
     * sort_table
         * column
         * ascending
-* hardware_scenarios
+* hwprof (Section): This section controls the profiling of hardware performance counters. For details see (...)
     * active

@@ -86,3 +86,14 @@ The install directory contains four subfolders:
     * `vftrace_generate_default_config.1`: Explains the usage of vftrace_generate_default_config.
     * `vftrace_check_config.1`: Explains the usage of vftrace_check_config.
     * `vftrace.1`: Explains the usage and control of libvftrace.
+### Known Issues
+* For some compilers the installation step has been observed to fail with an error message like this
+```bash
+/usr/bin/ld: cannot find -l-L/opt/gcc-9.2/lib/gcc/x86_64-pc-linux-gnu/9.2.0
+```
+This is due to the fact that libtool parses a list of libraries from the output of e.g. `gcc -v test.c`. Therein, some compilers insert, for same libraries, a space between the `-l` keyword and the library name, e.g. `-l foo` instead of `-lfoo`. Libtool does not (yet) take care of this space, which leads to the flawed linker command above. 
+To work around this issue, you can remove the corrupt lines from the `libtool` file via
+```bash
+/usr/bin/ld: cannot find -l-L/opt/gcc-9.2/lib/gcc/x86_64-pc-linux-gnu/9.2.0
+```
+and execute `make install` again.

@@ -97,3 +97,13 @@ To work around this issue, you can remove the corrupt lines from the `libtool` f
 sed -i 's/-l -l//' libtool
 ```
 and execute `make install` again.
+* When  building a shared library on SX Aurora, libtool might fail to install that library due to the following issues:
+```bash
+nfort: Warning: unrecognized option '--whole-archive'
+nfort: Warning: unrecognized option '--no-whole-archive'
+nfort: Warning: unrecognized option '-rpath'
+nfort: Warning: unrecognized option '-rpath'
+nfort: Warning: unrecognized option '-soname'
+```
+This can be circumvented by the following replacement:
+```bash

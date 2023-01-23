@@ -107,3 +107,5 @@ nfort: Warning: unrecognized option '-soname'
 ```
 This can be circumvented by the following replacement:
 ```bash
+sed -i -e 's/^wl=""/wl="-Wl,"/' -e 's/^pic_flag=""/pic_flag=" -fPIC"/' libtool
+```

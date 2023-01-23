@@ -338,4 +338,17 @@ The default config is:
         * column
         * ascending
 * hwprof (Section): This section controls the profiling of hardware performance counters. For details see (...)
-    * active
+    * type (String): Specifies one of the three possible types of hardware counter interfaces. Possible values are "Dummy", "PAPI" and "VEPERF". The "Dummy" interface is used for testing purposes. Note that providing a value for this variable is obligatory.
+    * active (Boolean): The switch to turn hardware profiling on or off. Turning off hardware profiling can significantly reduce the Vftrace overhead.
+    * show_observables (Boolean): Show a table in the logfiles which contains, for each stack ID, the value of the observables defined below.
+    * show_counters (Boolean): Show a table in the logfiles which contains, for each stack ID, the value of the raw hardware counter defined below.
+    * show_summary (Boolean): Show a table with the summed values of observables and counters, if active.
+    * sort_by_column (Integer): The column of the observables table by whose values to sort.
+    * default_scenario (String): The full path to another json file which contains hardware counters and observables.
+    * counters (List of sections): A list of sections, each one specifying a hardware counter. Each section consists of two values:
+       * hwc_name (String): The name of the hardware counter. In case of PAPI, this must be one of the counters identified by "papi_avail" or "papi_native_avail".
+       * symbol (String): A symbol which represents this counter in the formulas for the observables. There are pre-defined symbols which cannot be chosen (...)
+     * observables (List of sections): A list of sections, each one specifying an observable, i.e. a measurement inferred from the hardware counters. Each section has three values:
+       * name (String): The observable's name.
+       * formula (String): A formula which computes the observable's value from the hardware counters defined in the corresponding section.
+       * unit (String): The observable's unit, to be shown in the logfile table. This value is optional.

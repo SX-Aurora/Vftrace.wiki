@@ -86,17 +86,17 @@ This section contains information about hardware profiling: The names of the cou
 The first section appears <code>n_hw_counter</code> times (see header) and contains the following data
 | Name              | Type (C-types) | Description                                                            |
 |-------------------|----------------|------------------------------------------------------------------------|
-| namelen           | int            | Th length of the subsequent hardware counter name.                     |
-| hwc_name          | char[namelen]  | The name of the hardware counter.                                      | 
-| symlen            | int            | The length of the subsequent symbol name.                              |
-| symbol            | char[symlen]   | The symbol associated to the hardware counter.                         |
+| namelen           | int            | Th length of the subsequent hardware counter name                     |
+| hwc_name          | char[namelen]  | The name of the hardware counter                                      | 
+| symlen            | int            | The length of the subsequent symbol name                              |
+| symbol            | char[symlen]   | The symbol associated to the hardware counter                         |
 
 The next section appears <code>n_hw_observables</code> times (see header) and contains the following data
 | Name              | Type (C-types) | Description                                                            |
 |-------------------|----------------|------------------------------------------------------------------------|
-| namelen           | int            | Th length of the subsequent hardware observable name.                  |
-| obs_name          | char[namelen]  | The name of the observable.                                            |
-| formlen           | int            | The length of the subsequent formula expression.                       |
-| formula           | char[formlen]  | The formula to compute the observable.                                 |
-| unitlen           | int            | The length of the subsequent unit string. If zero, no unit follows.    |
+| namelen           | int            | Th length of the subsequent hardware observable name                   |
+| obs_name          | char[namelen]  | The name of the observable                                             |
+| formlen           | int            | The length of the subsequent formula expression                        |
+| formula           | char[formlen]  | The formula to compute the observable                                  |
+| unitlen           | int            | The length of the subsequent unit string. If zero, no unit follows     |
 | unit              | char[unit]     | The unit associated with the observable                                |

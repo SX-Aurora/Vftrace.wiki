@@ -54,6 +54,7 @@ In addition to the `sample_kind` a function event always has two more values to 
 |----------------|-----------------|------------------------------------------------------------|
 | stackID        | int             | local stack ID of the entered/exited function              |
 | timestamp_nsec | long long       | Timestamp of the event in nano-seconds since program start |
+
 If hardware sampling is active, there will be additional values. Their number equals the value of <code>n_hw_counters</code> specified in the header.
 | Name           | Type (C-types)  | Description                                                |
 |----------------|-----------------|------------------------------------------------------------|

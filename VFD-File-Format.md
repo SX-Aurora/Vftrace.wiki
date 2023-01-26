@@ -22,9 +22,12 @@ They are in order:
 | function_samplecount | unsigned int             | Number of function samples                                                             |
 | message_samplecount  | unsigned int             | Number of messages                                                                     |
 | nstacks              | unsigned int             | Number of stacks                                                                       |
+| n_hw_counters        | unsigned int             | Number of hardware counters                                                            |
+| n_hw_observables     | unsigned int             | Number of hardware observables                                                         |
 | samples_offset       | long int                 | Offset in this file where the samples start                                            |
 | stacks_offset        | long int                 | Offset in this file where the stacklist starts                                         |
 | threadtree_offset    | long int                 | Offset in this file where the threadtree starts                                        |
+| hwprof_offset        | long int                 | Offset in this file where strings describing hardware counters and observables start   |
 # Stacklist
 The stacklist starts `stacks_offset` bytes of the file.
 Each stack consists of four values.
@@ -46,12 +49,15 @@ Every sample starts with an identifier that decides on the sample kind.
 | sample_kind | enum            | function_entry = 0, function_exit = 1, message = 2                     |
 
 ## Function
-In addition to the `sample_kind` a function event has two more values to it:
+In addition to the `sample_kind` a function event always has two more values to it:
 | Name           | Type (C-types)  | Description                                                |
 |----------------|-----------------|------------------------------------------------------------|
 | stackID        | int             | local stack ID of the entered/exited function              |
 | timestamp_nsec | long long       | Timestamp of the event in nano-seconds since program start |
-
+If hardware sampling is active, there will be additional values. Their number equals the value of <code>n_hw_counters</code> specified in the header.
+| Name           | Type (C-types)  | Description                                                |
+|----------------|-----------------|------------------------------------------------------------|
+| hw_counter     | long long       | raw hardware counter                                       |
 ## Messages
 In addition to the `sample_kind` a message has several more values to it:
 | Name              | Type (C-types) | Description                                                            |
